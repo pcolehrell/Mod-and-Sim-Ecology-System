@@ -1,1 +1,28 @@
+# Mathematica temporary, automatic and backup files
+*.autosave
+*.nb~
+*.m~
+*.bak
+*.tmp
 
+# Microsoft Word temporary files
+~$*.docx
+
+# Microsoft Excel and PowerPoint temporary files
+~$*.xlsx
+~$*.pptx
+
+# Windows operating-system files
+Thumbs.db
+desktop.ini
+
+# macOS operating-system files
+.DS_Store
+
+# Local settings, credentials and access tokens
+.env
+.env.*
+
+# Python cache files, if Python is used later
+__pycache__/
+*.py[cod]
