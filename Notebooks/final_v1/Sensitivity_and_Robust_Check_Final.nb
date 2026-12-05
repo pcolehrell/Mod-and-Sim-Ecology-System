@@ -1,0 +1,4186 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[    168699,       4178]
+NotebookOptionsPosition[    163842,       4089]
+NotebookOutlinePosition[    164272,       4106]
+CellTagsIndexPosition[    164229,       4103]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["\<\
+Sensitivity and Robustness: Epsilon Boundary and Omega Intervention\
+\>", "Text",
+ CellChangeTimes->{
+  4.0043573823127594`*^9},ExpressionUUID->"e8f1c259-7043-a242-b273-\
+c350301fc1c6"],
+
+Cell["\<\
+This notebook tests three aspects of model robustness. First, it tests \
+whether the Epsilon classification change between mean water 0.44 and 0.46 is \
+retained under selected changes to Bird mortality, Bird conversion efficiency \
+and Vegetation growth rate. Second, it tests whether the Moderate Omega \
+policy s=0.10 continues to restore a positive settled recurring three-level \
+response. Third, it tests whether selected positive initial conditions lead \
+to the same long-term classifications.
+
+The parameter values are controlled illustrative scenarios, not empirical \
+confidence intervals. Each parameter is varied individually while the other \
+model parameters remain at their baseline values.\
+\>", "Text",
+ CellChangeTimes->{{4.0043573898180027`*^9, 
+  4.0043574019130898`*^9}},ExpressionUUID->"fc432946-89c2-734f-b612-\
+de4b238b3e7c"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ClearAll", "[", "\"\<Global`*\>\"", "]"}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"baselineParameters", "=", 
+    RowBox[{"Association", "[", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"\"\<r\>\"", "->", "1"}], ",", 
+       RowBox[{"\"\<K\>\"", "->", "10"}], ",", 
+       RowBox[{"\"\<a\>\"", "->", 
+        RowBox[{"1", "/", "5"}]}], ",", 
+       RowBox[{"\"\<e\>\"", "->", 
+        RowBox[{"1", "/", "2"}]}], ",", 
+       RowBox[{"\"\<mH\>\"", "->", 
+        RowBox[{"2", "/", "5"}]}], ",", 
+       RowBox[{"\"\<c\>\"", "->", 
+        RowBox[{"1", "/", "5"}]}], ",", 
+       RowBox[{"\"\<f\>\"", "->", 
+        RowBox[{"1", "/", "2"}]}], ",", 
+       RowBox[{"\"\<mB\>\"", "->", 
+        RowBox[{"1", "/", "5"}]}]}], "}"}], "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"exactWcrit", "=", 
+    RowBox[{"3", "/", "5"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"waterAmplitude", "=", 
+   RowBox[{"1", "/", "5"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"forcingPeriod", "=", "20"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"forcingPhase", "=", "0"}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"numberOfCycles", "=", "160"}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"simulationEnd", "=", 
+    RowBox[{"numberOfCycles", "*", "forcingPeriod"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"baselineInitialStateExact", "=", 
+    RowBox[{"{", 
+     RowBox[{"10", ",", "6", ",", "2"}], "}"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"baselineInitialState", "=", 
+    RowBox[{"N", "[", "baselineInitialStateExact", "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"trendCycleCount", "=", "5"}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"absoluteRecurrenceTolerance", "=", 
+    RowBox[{"10", "^", 
+     RowBox[{"-", "5"}]}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"relativeStateRecurrenceTolerance", "=", 
+    RowBox[{"10", "^", 
+     RowBox[{"-", "3"}]}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"relativeBirdRecurrenceTolerance", "=", 
+    RowBox[{"10", "^", 
+     RowBox[{"-", "4"}]}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"relativeBirdMeanChangeTolerance", "=", 
+    RowBox[{"10", "^", 
+     RowBox[{"-", "4"}]}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"meanBugIdentityTolerance", "=", 
+    RowBox[{"10", "^", 
+     RowBox[{"-", "4"}]}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"nonNegativityTolerance", "=", 
+    RowBox[{"10", "^", 
+     RowBox[{"-", "8"}]}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"relativeScaleFloor", "=", 
+    RowBox[{"10", "^", 
+     RowBox[{"-", "14"}]}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"stateNames", "=", 
+    RowBox[{"{", 
+     RowBox[{"\"\<Vegetation\>\"", ",", "\"\<Bugs\>\"", 
+      ",", "\"\<Birds\>\""}], "}"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"controlTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"\"\<Control\>\"", ",", "\"\<Value\>\""}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Water amplitude\>\"", ",", "waterAmplitude"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Forcing period\>\"", ",", "forcingPeriod"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Forcing phase\>\"", ",", "forcingPhase"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Critical water\>\"", ",", "exactWcrit"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Number of forcing cycles\>\"", ",", "numberOfCycles"}], 
+         "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Final simulation time\>\"", ",", "simulationEnd"}], 
+         "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Baseline initial state\>\"", ",", 
+          "baselineInitialStateExact"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Bird trend window\>\"", ",", "trendCycleCount"}], "}"}],
+         ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Maximum numerical step\>\"", ",", 
+          RowBox[{"forcingPeriod", "/", "200"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Absolute recurrence tolerance\>\"", ",", 
+          "absoluteRecurrenceTolerance"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Relative state recurrence tolerance\>\"", ",", 
+          "relativeStateRecurrenceTolerance"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Relative Bird recurrence tolerance\>\"", ",", 
+          "relativeBirdRecurrenceTolerance"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Relative Bird mean-change tolerance\>\"", ",", 
+          "relativeBirdMeanChangeTolerance"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Mean-Bug identity tolerance\>\"", ",", 
+          "meanBugIdentityTolerance"}], "}"}]}], "}"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Spacings", "->", 
+       RowBox[{"{", 
+        RowBox[{"1.2", ",", "0.8"}], "}"}]}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\n"}], "\[IndentingNewLine]", "controlTable"}], "Input",
+ CellChangeTimes->{{4.0043578807337227`*^9, 4.0043578823168144`*^9}},
+ CellLabel->"In[1]:=",ExpressionUUID->"afe42a6d-6f8a-324e-ac39-5219c52f9436"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Control\"\>", "\<\"Value\"\>"},
+    {"\<\"Water amplitude\"\>", 
+     FractionBox["1", "5"]},
+    {"\<\"Forcing period\"\>", "20"},
+    {"\<\"Forcing phase\"\>", "0"},
+    {"\<\"Critical water\"\>", 
+     FractionBox["3", "5"]},
+    {"\<\"Number of forcing cycles\"\>", "160"},
+    {"\<\"Final simulation time\"\>", "3200"},
+    {"\<\"Baseline initial state\"\>", 
+     RowBox[{"{", 
+      RowBox[{"10", ",", "6", ",", "2"}], "}"}]},
+    {"\<\"Bird trend window\"\>", "5"},
+    {"\<\"Maximum numerical step\"\>", 
+     FractionBox["1", "10"]},
+    {"\<\"Absolute recurrence tolerance\"\>", 
+     FractionBox["1", "100000"]},
+    {"\<\"Relative state recurrence tolerance\"\>", 
+     FractionBox["1", "1000"]},
+    {"\<\"Relative Bird recurrence tolerance\"\>", 
+     FractionBox["1", "10000"]},
+    {"\<\"Relative Bird mean-change tolerance\"\>", 
+     FractionBox["1", "10000"]},
+    {"\<\"Mean-Bug identity tolerance\"\>", 
+     FractionBox["1", "10000"]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{1.2}}, "Rows" -> {{0.8}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.0044006973377495`*^9},
+ CellLabel->"Out[21]=",ExpressionUUID->"0dd45386-e391-4d48-b81c-c2f75a69e964"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"parameterTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"parameterName", ",", 
+            RowBox[{"baselineParameters", "[", "parameterName", "]"}]}], 
+           "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"parameterName", ",", 
+            RowBox[{"Keys", "[", "baselineParameters", "]"}]}], "}"}]}], 
+         "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Parameter\>\"", ",", "\"\<Baseline value\>\""}], 
+         "}"}]}], "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", "parameterTable"}], "Input",
+ CellChangeTimes->{{4.004357415379072*^9, 4.004357415379072*^9}},
+ CellLabel->"In[22]:=",ExpressionUUID->"ebc3985c-83c1-a641-bd29-f55dcc3dd2d3"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Parameter\"\>", "\<\"Baseline value\"\>"},
+    {"\<\"r\"\>", "1"},
+    {"\<\"K\"\>", "10"},
+    {"\<\"a\"\>", 
+     FractionBox["1", "5"]},
+    {"\<\"e\"\>", 
+     FractionBox["1", "2"]},
+    {"\<\"mH\"\>", 
+     FractionBox["2", "5"]},
+    {"\<\"c\"\>", 
+     FractionBox["1", "5"]},
+    {"\<\"f\"\>", 
+     FractionBox["1", "2"]},
+    {"\<\"mB\"\>", 
+     FractionBox["1", "5"]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.004400698528919*^9},
+ CellLabel->"Out[23]=",ExpressionUUID->"b40aace7-55e1-2c44-b7f5-35b41d615bff"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"testConditions", "=", 
+    RowBox[{"Association", "[", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"\"\<Epsilon 0.44 natural\>\"", "->", 
+        RowBox[{"Association", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"\"\<Mean water\>\"", "->", 
+            RowBox[{"11", "/", "25"}]}], ",", 
+           RowBox[{"\"\<Storage strength\>\"", "->", "0"}]}], "}"}], "]"}]}], 
+       ",", 
+       RowBox[{"\"\<Epsilon 0.46 natural\>\"", "->", 
+        RowBox[{"Association", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"\"\<Mean water\>\"", "->", 
+            RowBox[{"23", "/", "50"}]}], ",", 
+           RowBox[{"\"\<Storage strength\>\"", "->", "0"}]}], "}"}], "]"}]}], 
+       ",", 
+       RowBox[{"\"\<Omega 0.44 Moderate\>\"", "->", 
+        RowBox[{"Association", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"\"\<Mean water\>\"", "->", 
+            RowBox[{"11", "/", "25"}]}], ",", 
+           RowBox[{"\"\<Storage strength\>\"", "->", 
+            RowBox[{"1", "/", "10"}]}]}], "}"}], "]"}]}]}], "}"}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"conditionNames", "=", 
+    RowBox[{"Keys", "[", "testConditions", "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"conditionTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"conditionName", ",", 
+            RowBox[{
+             RowBox[{"testConditions", "[", "conditionName", "]"}], 
+             "[", "\"\<Mean water\>\"", "]"}], ",", 
+            RowBox[{
+             RowBox[{"testConditions", "[", "conditionName", "]"}], 
+             "[", "\"\<Storage strength\>\"", "]"}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"conditionName", ",", "conditionNames"}], "}"}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Condition\>\"", ",", "\"\<Mean water\>\"", 
+          ",", "\"\<Storage strength s\>\""}], "}"}]}], "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", "conditionTable"}], "Input",
+ CellChangeTimes->{{4.0043574211672153`*^9, 4.0043574211672153`*^9}},
+ CellLabel->"In[24]:=",ExpressionUUID->"7dd9d8bb-79e8-dc45-a153-b63f7c24a30a"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Condition\"\>", "\<\"Mean water\"\>", "\<\"Storage strength s\"\>"},
+    {"\<\"Epsilon 0.44 natural\"\>", 
+     FractionBox["11", "25"], "0"},
+    {"\<\"Epsilon 0.46 natural\"\>", 
+     FractionBox["23", "50"], "0"},
+    {"\<\"Omega 0.44 Moderate\"\>", 
+     FractionBox["11", "25"], 
+     FractionBox["1", "10"]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.004400699085861*^9},
+ CellLabel->"Out[27]=",ExpressionUUID->"791a9f08-39e5-794d-bec3-f807980ada30"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"parameterTestDefinitions", "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"Association", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<Parameter meaning\>\"", 
+          "->", "\"\<Bird mortality\>\""}], ",", 
+         RowBox[{"\"\<Parameter key\>\"", "->", "\"\<mB\>\""}], ",", 
+         RowBox[{"\"\<Parameter value\>\"", "->", 
+          RowBox[{"3", "/", "20"}]}], ",", 
+         RowBox[{"\"\<Scenario label\>\"", "->", "\"\<Low mB\>\""}]}], "}"}], 
+       "]"}], ",", 
+      RowBox[{"Association", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<Parameter meaning\>\"", 
+          "->", "\"\<Bird mortality\>\""}], ",", 
+         RowBox[{"\"\<Parameter key\>\"", "->", "\"\<mB\>\""}], ",", 
+         RowBox[{"\"\<Parameter value\>\"", "->", 
+          RowBox[{"1", "/", "5"}]}], ",", 
+         RowBox[{"\"\<Scenario label\>\"", "->", "\"\<Baseline mB\>\""}]}], 
+        "}"}], "]"}], ",", 
+      RowBox[{"Association", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<Parameter meaning\>\"", 
+          "->", "\"\<Bird mortality\>\""}], ",", 
+         RowBox[{"\"\<Parameter key\>\"", "->", "\"\<mB\>\""}], ",", 
+         RowBox[{"\"\<Parameter value\>\"", "->", 
+          RowBox[{"1", "/", "4"}]}], ",", 
+         RowBox[{"\"\<Scenario label\>\"", "->", "\"\<High mB\>\""}]}], "}"}],
+        "]"}], ",", 
+      RowBox[{"Association", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<Parameter meaning\>\"", 
+          "->", "\"\<Bird conversion efficiency\>\""}], ",", 
+         RowBox[{"\"\<Parameter key\>\"", "->", "\"\<f\>\""}], ",", 
+         RowBox[{"\"\<Parameter value\>\"", "->", 
+          RowBox[{"2", "/", "5"}]}], ",", 
+         RowBox[{"\"\<Scenario label\>\"", "->", "\"\<Low f\>\""}]}], "}"}], 
+       "]"}], ",", 
+      RowBox[{"Association", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<Parameter meaning\>\"", 
+          "->", "\"\<Bird conversion efficiency\>\""}], ",", 
+         RowBox[{"\"\<Parameter key\>\"", "->", "\"\<f\>\""}], ",", 
+         RowBox[{"\"\<Parameter value\>\"", "->", 
+          RowBox[{"1", "/", "2"}]}], ",", 
+         RowBox[{"\"\<Scenario label\>\"", "->", "\"\<Baseline f\>\""}]}], 
+        "}"}], "]"}], ",", 
+      RowBox[{"Association", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<Parameter meaning\>\"", 
+          "->", "\"\<Bird conversion efficiency\>\""}], ",", 
+         RowBox[{"\"\<Parameter key\>\"", "->", "\"\<f\>\""}], ",", 
+         RowBox[{"\"\<Parameter value\>\"", "->", 
+          RowBox[{"13", "/", "20"}]}], ",", 
+         RowBox[{"\"\<Scenario label\>\"", "->", "\"\<High f\>\""}]}], "}"}], 
+       "]"}], ",", 
+      RowBox[{"Association", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<Parameter meaning\>\"", 
+          "->", "\"\<Vegetation growth rate\>\""}], ",", 
+         RowBox[{"\"\<Parameter key\>\"", "->", "\"\<r\>\""}], ",", 
+         RowBox[{"\"\<Parameter value\>\"", "->", 
+          RowBox[{"3", "/", "4"}]}], ",", 
+         RowBox[{"\"\<Scenario label\>\"", "->", "\"\<Low r\>\""}]}], "}"}], 
+       "]"}], ",", 
+      RowBox[{"Association", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<Parameter meaning\>\"", 
+          "->", "\"\<Vegetation growth rate\>\""}], ",", 
+         RowBox[{"\"\<Parameter key\>\"", "->", "\"\<r\>\""}], ",", 
+         RowBox[{"\"\<Parameter value\>\"", "->", "1"}], ",", 
+         RowBox[{"\"\<Scenario label\>\"", "->", "\"\<Baseline r\>\""}]}], 
+        "}"}], "]"}], ",", 
+      RowBox[{"Association", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<Parameter meaning\>\"", 
+          "->", "\"\<Vegetation growth rate\>\""}], ",", 
+         RowBox[{"\"\<Parameter key\>\"", "->", "\"\<r\>\""}], ",", 
+         RowBox[{"\"\<Parameter value\>\"", "->", 
+          RowBox[{"5", "/", "4"}]}], ",", 
+         RowBox[{"\"\<Scenario label\>\"", "->", "\"\<High r\>\""}]}], "}"}], 
+       "]"}]}], "}"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"parameterDefinitionRows", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"parameterTest", "[", "\"\<Parameter meaning\>\"", "]"}], ",", 
+        RowBox[{"parameterTest", "[", "\"\<Parameter key\>\"", "]"}], ",", 
+        RowBox[{"parameterTest", "[", "\"\<Parameter value\>\"", "]"}], ",", 
+        RowBox[{"parameterTest", "[", "\"\<Scenario label\>\"", "]"}]}], 
+       "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"parameterTest", ",", "parameterTestDefinitions"}], "}"}]}], 
+     "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"parameterDefinitionTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{"parameterDefinitionRows", ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Parameter meaning\>\"", ",", "\"\<Symbol\>\"", 
+          ",", "\"\<Value\>\"", ",", "\"\<Scenario\>\""}], "}"}]}], "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", "parameterDefinitionTable"}], "Input",
+ CellChangeTimes->{{4.0043574256757946`*^9, 4.0043574256757946`*^9}},
+ CellLabel->"In[28]:=",ExpressionUUID->"7832f6c6-f9e9-8346-b456-174ba7385909"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Parameter meaning\"\>", "\<\"Symbol\"\>", "\<\"Value\"\>", \
+"\<\"Scenario\"\>"},
+    {"\<\"Bird mortality\"\>", "\<\"mB\"\>", 
+     FractionBox["3", "20"], "\<\"Low mB\"\>"},
+    {"\<\"Bird mortality\"\>", "\<\"mB\"\>", 
+     FractionBox["1", "5"], "\<\"Baseline mB\"\>"},
+    {"\<\"Bird mortality\"\>", "\<\"mB\"\>", 
+     FractionBox["1", "4"], "\<\"High mB\"\>"},
+    {"\<\"Bird conversion efficiency\"\>", "\<\"f\"\>", 
+     FractionBox["2", "5"], "\<\"Low f\"\>"},
+    {"\<\"Bird conversion efficiency\"\>", "\<\"f\"\>", 
+     FractionBox["1", "2"], "\<\"Baseline f\"\>"},
+    {"\<\"Bird conversion efficiency\"\>", "\<\"f\"\>", 
+     FractionBox["13", "20"], "\<\"High f\"\>"},
+    {"\<\"Vegetation growth rate\"\>", "\<\"r\"\>", 
+     FractionBox["3", "4"], "\<\"Low r\"\>"},
+    {"\<\"Vegetation growth rate\"\>", "\<\"r\"\>", "1", "\<\"Baseline r\"\>"},
+    {"\<\"Vegetation growth rate\"\>", "\<\"r\"\>", 
+     FractionBox["5", "4"], "\<\"High r\"\>"}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.004400699277437*^9},
+ CellLabel->"Out[31]=",ExpressionUUID->"5524ae63-eaec-0644-b7ab-d4b4eb1cd4f0"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialConditionScenarios", "=", 
+    RowBox[{"Association", "[", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"\"\<Lower biomass\>\"", "->", 
+        RowBox[{"{", 
+         RowBox[{"5", ",", "3", ",", 
+          RowBox[{"1", "/", "2"}]}], "}"}]}], ",", 
+       RowBox[{"\"\<Alternative composition\>\"", "->", 
+        RowBox[{"{", 
+         RowBox[{"8", ",", "2", ",", "1"}], "}"}]}], ",", 
+       RowBox[{"\"\<Baseline\>\"", "->", "baselineInitialStateExact"}]}], 
+      "}"}], "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialConditionNames", "=", 
+    RowBox[{"Keys", "[", "initialConditionScenarios", "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialConditionTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"initialConditionName", ",", 
+            RowBox[{
+            "initialConditionScenarios", "[", "initialConditionName", "]"}]}],
+            "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"initialConditionName", ",", "initialConditionNames"}], 
+           "}"}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Initial-condition scenario\>\"", 
+          ",", "\"\<{Vegetation, Bugs, Birds}\>\""}], "}"}]}], "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", "initialConditionTable"}], "Input",
+ CellChangeTimes->{{4.004357430592411*^9, 4.0043574305934124`*^9}},
+ CellLabel->"In[32]:=",ExpressionUUID->"6ff19e13-53be-ab4a-9da6-d0a76912c630"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Initial-condition scenario\"\>", "\<\"{Vegetation, Bugs, \
+Birds}\"\>"},
+    {"\<\"Lower biomass\"\>", 
+     RowBox[{"{", 
+      RowBox[{"5", ",", "3", ",", 
+       FractionBox["1", "2"]}], "}"}]},
+    {"\<\"Alternative composition\"\>", 
+     RowBox[{"{", 
+      RowBox[{"8", ",", "2", ",", "1"}], "}"}]},
+    {"\<\"Baseline\"\>", 
+     RowBox[{"{", 
+      RowBox[{"10", ",", "6", ",", "2"}], "}"}]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.0044006994684505`*^9},
+ CellLabel->"Out[35]=",ExpressionUUID->"973eb651-ac40-f84b-8834-46d630b533f9"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ClearAll", "[", 
+    RowBox[{
+    "sensitivityPhase", ",", "naturalWater", ",", "managedWater", ",", 
+     "waterResponse", ",", "effectiveGrowth"}], "]"}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"sensitivityPhase", "[", 
+     RowBox[{"timeValue_", "?", "NumericQ"}], "]"}], ":=", 
+    RowBox[{
+     RowBox[{"2", "*", "Pi", "*", 
+      RowBox[{"timeValue", "/", "forcingPeriod"}]}], "+", "forcingPhase"}]}], 
+   ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"naturalWater", "[", 
+     RowBox[{
+      RowBox[{"timeValue_", "?", "NumericQ"}], ",", 
+      RowBox[{"meanWaterValue_", "?", "NumericQ"}]}], "]"}], ":=", 
+    RowBox[{"meanWaterValue", "+", 
+     RowBox[{"waterAmplitude", "*", 
+      RowBox[{"Sin", "[", 
+       RowBox[{"sensitivityPhase", "[", "timeValue", "]"}], "]"}]}]}]}], 
+   ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"managedWater", "[", 
+     RowBox[{
+      RowBox[{"timeValue_", "?", "NumericQ"}], ",", 
+      RowBox[{"meanWaterValue_", "?", "NumericQ"}], ",", 
+      RowBox[{"storageStrengthValue_", "?", "NumericQ"}]}], "]"}], ":=", 
+    RowBox[{"meanWaterValue", "+", 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"1", "-", "storageStrengthValue"}], ")"}], "*", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"naturalWater", "[", 
+         RowBox[{"timeValue", ",", "meanWaterValue"}], "]"}], "-", 
+        "meanWaterValue"}], ")"}]}]}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"waterResponse", "[", 
+     RowBox[{"waterValue_", "?", "NumericQ"}], "]"}], ":=", 
+    RowBox[{"Clip", "[", 
+     RowBox[{
+      RowBox[{"waterValue", "/", "exactWcrit"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "1"}], "}"}]}], "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"effectiveGrowth", "[", 
+     RowBox[{
+      RowBox[{"timeValue_", "?", "NumericQ"}], ",", 
+      RowBox[{"meanWaterValue_", "?", "NumericQ"}], ",", 
+      RowBox[{"storageStrengthValue_", "?", "NumericQ"}]}], "]"}], ":=", 
+    RowBox[{"waterResponse", "[", 
+     RowBox[{"managedWater", "[", 
+      RowBox[{
+      "timeValue", ",", "meanWaterValue", ",", "storageStrengthValue"}], 
+      "]"}], "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"waterFunctionCheck", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"\"\<Quantity\>\"", ",", "\"\<Expected\>\"", 
+          ",", "\"\<Calculated\>\"", ",", "\"\<Pass\>\""}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Natural W(0), mean 0.44\>\"", ",", 
+          RowBox[{"11", "/", "25"}], ",", 
+          RowBox[{"naturalWater", "[", 
+           RowBox[{"0", ",", 
+            RowBox[{"11", "/", "25"}]}], "]"}], ",", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{
+            RowBox[{"naturalWater", "[", 
+             RowBox[{"0", ",", 
+              RowBox[{"11", "/", "25"}]}], "]"}], "===", 
+            RowBox[{"11", "/", "25"}]}], "]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Natural W(T/4), mean 0.44\>\"", ",", 
+          RowBox[{"16", "/", "25"}], ",", 
+          RowBox[{"naturalWater", "[", 
+           RowBox[{
+            RowBox[{"forcingPeriod", "/", "4"}], ",", 
+            RowBox[{"11", "/", "25"}]}], "]"}], ",", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"FullSimplify", "[", 
+            RowBox[{
+             RowBox[{"naturalWater", "[", 
+              RowBox[{
+               RowBox[{"forcingPeriod", "/", "4"}], ",", 
+               RowBox[{"11", "/", "25"}]}], "]"}], "==", 
+             RowBox[{"16", "/", "25"}]}], "]"}], "]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Natural W(3T/4), mean 0.44\>\"", ",", 
+          RowBox[{"6", "/", "25"}], ",", 
+          RowBox[{"naturalWater", "[", 
+           RowBox[{
+            RowBox[{"3", "*", 
+             RowBox[{"forcingPeriod", "/", "4"}]}], ",", 
+            RowBox[{"11", "/", "25"}]}], "]"}], ",", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"FullSimplify", "[", 
+            RowBox[{
+             RowBox[{"naturalWater", "[", 
+              RowBox[{
+               RowBox[{"3", "*", 
+                RowBox[{"forcingPeriod", "/", "4"}]}], ",", 
+               RowBox[{"11", "/", "25"}]}], "]"}], "==", 
+             RowBox[{"6", "/", "25"}]}], "]"}], "]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Moderate W(0), mean 0.44\>\"", ",", 
+          RowBox[{"11", "/", "25"}], ",", 
+          RowBox[{"managedWater", "[", 
+           RowBox[{"0", ",", 
+            RowBox[{"11", "/", "25"}], ",", 
+            RowBox[{"1", "/", "10"}]}], "]"}], ",", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"FullSimplify", "[", 
+            RowBox[{
+             RowBox[{"managedWater", "[", 
+              RowBox[{"0", ",", 
+               RowBox[{"11", "/", "25"}], ",", 
+               RowBox[{"1", "/", "10"}]}], "]"}], "==", 
+             RowBox[{"11", "/", "25"}]}], "]"}], "]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Moderate W(T/4), mean 0.44\>\"", ",", 
+          RowBox[{"31", "/", "50"}], ",", 
+          RowBox[{"managedWater", "[", 
+           RowBox[{
+            RowBox[{"forcingPeriod", "/", "4"}], ",", 
+            RowBox[{"11", "/", "25"}], ",", 
+            RowBox[{"1", "/", "10"}]}], "]"}], ",", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"FullSimplify", "[", 
+            RowBox[{
+             RowBox[{"managedWater", "[", 
+              RowBox[{
+               RowBox[{"forcingPeriod", "/", "4"}], ",", 
+               RowBox[{"11", "/", "25"}], ",", 
+               RowBox[{"1", "/", "10"}]}], "]"}], "==", 
+             RowBox[{"31", "/", "50"}]}], "]"}], "]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Moderate W(3T/4), mean 0.44\>\"", ",", 
+          RowBox[{"13", "/", "50"}], ",", 
+          RowBox[{"managedWater", "[", 
+           RowBox[{
+            RowBox[{"3", "*", 
+             RowBox[{"forcingPeriod", "/", "4"}]}], ",", 
+            RowBox[{"11", "/", "25"}], ",", 
+            RowBox[{"1", "/", "10"}]}], "]"}], ",", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"FullSimplify", "[", 
+            RowBox[{
+             RowBox[{"managedWater", "[", 
+              RowBox[{
+               RowBox[{"3", "*", 
+                RowBox[{"forcingPeriod", "/", "4"}]}], ",", 
+               RowBox[{"11", "/", "25"}], ",", 
+               RowBox[{"1", "/", "10"}]}], "]"}], "==", 
+             RowBox[{"13", "/", "50"}]}], "]"}], "]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Natural g(0), mean 0.44\>\"", ",", 
+          RowBox[{"11", "/", "15"}], ",", 
+          RowBox[{"effectiveGrowth", "[", 
+           RowBox[{"0", ",", 
+            RowBox[{"11", "/", "25"}], ",", "0"}], "]"}], ",", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"FullSimplify", "[", 
+            RowBox[{
+             RowBox[{"effectiveGrowth", "[", 
+              RowBox[{"0", ",", 
+               RowBox[{"11", "/", "25"}], ",", "0"}], "]"}], "==", 
+             RowBox[{"11", "/", "15"}]}], "]"}], "]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Natural g(T/4), mean 0.44\>\"", ",", "1", ",", 
+          RowBox[{"effectiveGrowth", "[", 
+           RowBox[{
+            RowBox[{"forcingPeriod", "/", "4"}], ",", 
+            RowBox[{"11", "/", "25"}], ",", "0"}], "]"}], ",", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"FullSimplify", "[", 
+            RowBox[{
+             RowBox[{"effectiveGrowth", "[", 
+              RowBox[{
+               RowBox[{"forcingPeriod", "/", "4"}], ",", 
+               RowBox[{"11", "/", "25"}], ",", "0"}], "]"}], "==", "1"}], 
+            "]"}], "]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Natural g(3T/4), mean 0.44\>\"", ",", 
+          RowBox[{"2", "/", "5"}], ",", 
+          RowBox[{"effectiveGrowth", "[", 
+           RowBox[{
+            RowBox[{"3", "*", 
+             RowBox[{"forcingPeriod", "/", "4"}]}], ",", 
+            RowBox[{"11", "/", "25"}], ",", "0"}], "]"}], ",", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"FullSimplify", "[", 
+            RowBox[{
+             RowBox[{"effectiveGrowth", "[", 
+              RowBox[{
+               RowBox[{"3", "*", 
+                RowBox[{"forcingPeriod", "/", "4"}]}], ",", 
+               RowBox[{"11", "/", "25"}], ",", "0"}], "]"}], "==", 
+             RowBox[{"2", "/", "5"}]}], "]"}], "]"}]}], "}"}]}], "}"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Spacings", "->", 
+       RowBox[{"{", 
+        RowBox[{"1.1", ",", "0.8"}], "}"}]}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\n"}], "\[IndentingNewLine]", "waterFunctionCheck"}], "Input",
+ CellChangeTimes->{4.0043578987625847`*^9},
+ CellLabel->"In[36]:=",ExpressionUUID->"5239e743-4ec5-214e-84e3-8fdb76025ace"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Quantity\"\>", "\<\"Expected\"\>", "\<\"Calculated\"\>", \
+"\<\"Pass\"\>"},
+    {"\<\"Natural W(0), mean 0.44\"\>", 
+     FractionBox["11", "25"], 
+     FractionBox["11", "25"], "True"},
+    {"\<\"Natural W(T/4), mean 0.44\"\>", 
+     FractionBox["16", "25"], 
+     FractionBox["16", "25"], "True"},
+    {"\<\"Natural W(3T/4), mean 0.44\"\>", 
+     FractionBox["6", "25"], 
+     FractionBox["6", "25"], "True"},
+    {"\<\"Moderate W(0), mean 0.44\"\>", 
+     FractionBox["11", "25"], 
+     FractionBox["11", "25"], "True"},
+    {"\<\"Moderate W(T/4), mean 0.44\"\>", 
+     FractionBox["31", "50"], 
+     FractionBox["31", "50"], "True"},
+    {"\<\"Moderate W(3T/4), mean 0.44\"\>", 
+     FractionBox["13", "50"], 
+     FractionBox["13", "50"], "True"},
+    {"\<\"Natural g(0), mean 0.44\"\>", 
+     FractionBox["11", "15"], 
+     FractionBox["11", "15"], "True"},
+    {"\<\"Natural g(T/4), mean 0.44\"\>", "1", "1", "True"},
+    {"\<\"Natural g(3T/4), mean 0.44\"\>", 
+     FractionBox["2", "5"], 
+     FractionBox["2", "5"], "True"}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{1.1}}, "Rows" -> {{0.8}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.004400699659897*^9},
+ CellLabel->"Out[43]=",ExpressionUUID->"fd8d6b99-414b-cc40-afb3-c43cd5268dca"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"environmentVerificationRows", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"Module", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+         "meanWaterValue", ",", "storageStrengthValue", ",", "sampleTimes", ",",
+           "sampledWater"}], "}"}], ",", 
+        RowBox[{
+         RowBox[{"meanWaterValue", "=", 
+          RowBox[{
+           RowBox[{"testConditions", "[", "conditionName", "]"}], 
+           "[", "\"\<Mean water\>\"", "]"}]}], ";", "\[IndentingNewLine]", 
+         RowBox[{"storageStrengthValue", "=", 
+          RowBox[{
+           RowBox[{"testConditions", "[", "conditionName", "]"}], 
+           "[", "\"\<Storage strength\>\"", "]"}]}], ";", 
+         "\[IndentingNewLine]", 
+         RowBox[{"sampleTimes", "=", 
+          RowBox[{"Subdivide", "[", 
+           RowBox[{"0", ",", "forcingPeriod", ",", "4000"}], "]"}]}], ";", 
+         "\[IndentingNewLine]", 
+         RowBox[{"sampledWater", "=", 
+          RowBox[{"Table", "[", 
+           RowBox[{
+            RowBox[{"managedWater", "[", 
+             RowBox[{
+             "sampleTime", ",", "meanWaterValue", ",", 
+              "storageStrengthValue"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"sampleTime", ",", "sampleTimes"}], "}"}]}], "]"}]}], ";",
+          "\[IndentingNewLine]", 
+         RowBox[{"{", 
+          RowBox[{"conditionName", ",", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{"Min", "[", "sampledWater", "]"}], ",", "8"}], "]"}], ",", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{"Max", "[", "sampledWater", "]"}], ",", "8"}], "]"}], ",", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{"Mean", "[", "sampledWater", "]"}], ",", "8"}], "]"}], ",", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"Max", "[", "sampledWater", "]"}], "-", 
+                RowBox[{"Min", "[", "sampledWater", "]"}]}], ")"}], "/", 
+              "2"}], ",", "8"}], "]"}]}], "}"}]}]}], "]"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"conditionName", ",", "conditionNames"}], "}"}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"environmentVerificationTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{"environmentVerificationRows", ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Condition\>\"", ",", "\"\<Minimum water\>\"", 
+          ",", "\"\<Maximum water\>\"", ",", "\"\<Sampled mean\>\"", 
+          ",", "\"\<Amplitude\>\""}], "}"}]}], "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", "environmentVerificationTable"}], \
+"Input",
+ CellChangeTimes->{{4.0043574398837566`*^9, 4.0043574398837566`*^9}},
+ CellLabel->"In[44]:=",ExpressionUUID->"f06a95ca-2a5a-5e42-a748-788bfd309494"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Condition\"\>", "\<\"Minimum water\"\>", "\<\"Maximum water\"\>", "\
+\<\"Sampled mean\"\>", "\<\"Amplitude\"\>"},
+    {"\<\"Epsilon 0.44 natural\"\>", "0.24`8.", "0.64`8.", "0.44`8.", 
+     "0.2`8."},
+    {"\<\"Epsilon 0.46 natural\"\>", "0.26`8.", "0.66`8.", "0.46`8.", 
+     "0.2`8."},
+    {"\<\"Omega 0.44 Moderate\"\>", "0.26`8.", "0.62`8.", "0.44`8.", "0.18`8."}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.0044007007905807`*^9},
+ CellLabel->"Out[46]=",ExpressionUUID->"9bf6229f-17d8-f14c-8520-bde01bcb20b3"]
+}, Open  ]],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ClearAll", "[", 
+    RowBox[{"solveSensitivityScenario", ",", "evaluateState"}], "]"}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"solveSensitivityScenario", "[", 
+     RowBox[{"parameterAssociation_Association", ",", 
+      RowBox[{"meanWaterValue_", "?", "NumericQ"}], ",", 
+      RowBox[{"storageStrengthValue_", "?", "NumericQ"}], ",", 
+      "initialStateValue_List"}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "rValue", ",", "KValue", ",", "aValue", ",", "eValue", ",", "mHValue", 
+        ",", "cValue", ",", "fValue", ",", "mBValue"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"rValue", "=", 
+        RowBox[{"parameterAssociation", "[", "\"\<r\>\"", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"KValue", "=", 
+        RowBox[{"parameterAssociation", "[", "\"\<K\>\"", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"aValue", "=", 
+        RowBox[{"parameterAssociation", "[", "\"\<a\>\"", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"eValue", "=", 
+        RowBox[{"parameterAssociation", "[", "\"\<e\>\"", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"mHValue", "=", 
+        RowBox[{"parameterAssociation", "[", "\"\<mH\>\"", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"cValue", "=", 
+        RowBox[{"parameterAssociation", "[", "\"\<c\>\"", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"fValue", "=", 
+        RowBox[{"parameterAssociation", "[", "\"\<f\>\"", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"mBValue", "=", 
+        RowBox[{"parameterAssociation", "[", "\"\<mB\>\"", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"NDSolveValue", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{"V", "'"}], "[", "t", "]"}], "==", 
+            RowBox[{
+             RowBox[{"rValue", "*", 
+              RowBox[{"effectiveGrowth", "[", 
+               RowBox[{
+               "t", ",", "meanWaterValue", ",", "storageStrengthValue"}], 
+               "]"}], "*", 
+              RowBox[{"V", "[", "t", "]"}], "*", 
+              RowBox[{"(", 
+               RowBox[{"1", "-", 
+                RowBox[{
+                 RowBox[{"V", "[", "t", "]"}], "/", "KValue"}]}], ")"}]}], "-", 
+             RowBox[{"aValue", "*", 
+              RowBox[{"V", "[", "t", "]"}], "*", 
+              RowBox[{"H", "[", "t", "]"}]}]}]}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"H", "'"}], "[", "t", "]"}], "==", 
+            RowBox[{
+             RowBox[{"eValue", "*", "aValue", "*", 
+              RowBox[{"V", "[", "t", "]"}], "*", 
+              RowBox[{"H", "[", "t", "]"}]}], "-", 
+             RowBox[{"mHValue", "*", 
+              RowBox[{"H", "[", "t", "]"}]}], "-", 
+             RowBox[{"cValue", "*", 
+              RowBox[{"H", "[", "t", "]"}], "*", 
+              RowBox[{"B", "[", "t", "]"}]}]}]}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"B", "'"}], "[", "t", "]"}], "==", 
+            RowBox[{
+             RowBox[{"fValue", "*", "cValue", "*", 
+              RowBox[{"H", "[", "t", "]"}], "*", 
+              RowBox[{"B", "[", "t", "]"}]}], "-", 
+             RowBox[{"mBValue", "*", 
+              RowBox[{"B", "[", "t", "]"}]}]}]}], ",", 
+           RowBox[{
+            RowBox[{"V", "[", "0", "]"}], "==", 
+            RowBox[{"initialStateValue", "[", 
+             RowBox[{"[", "1", "]"}], "]"}]}], ",", 
+           RowBox[{
+            RowBox[{"H", "[", "0", "]"}], "==", 
+            RowBox[{"initialStateValue", "[", 
+             RowBox[{"[", "2", "]"}], "]"}]}], ",", 
+           RowBox[{
+            RowBox[{"B", "[", "0", "]"}], "==", 
+            RowBox[{"initialStateValue", "[", 
+             RowBox[{"[", "3", "]"}], "]"}]}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"V", ",", "H", ",", "B"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"t", ",", "0", ",", "simulationEnd"}], "}"}], ",", 
+         RowBox[{"Method", "->", 
+          RowBox[{"{", "\"\<StiffnessSwitching\>\"", "}"}]}], ",", 
+         RowBox[{"AccuracyGoal", "->", "12"}], ",", 
+         RowBox[{"PrecisionGoal", "->", "10"}], ",", 
+         RowBox[{"MaxStepSize", "->", 
+          RowBox[{"forcingPeriod", "/", "200"}]}], ",", 
+         RowBox[{"MaxSteps", "->", "Infinity"}]}], "]"}]}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"evaluateState", "[", 
+    RowBox[{"solution_List", ",", 
+     RowBox[{"timeValue_", "?", "NumericQ"}]}], "]"}], ":=", 
+   RowBox[{"Through", "[", 
+    RowBox[{"solution", "[", "timeValue", "]"}], "]"}]}], ";"}]}], "Input",
+ CellChangeTimes->{{4.0043574457530518`*^9, 4.0043574457530518`*^9}},
+ CellLabel->"In[47]:=",ExpressionUUID->"19e616b5-ff32-6f44-8401-e347a34d695e"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ClearAll", "[", 
+    RowBox[{
+    "cycleTimes", ",", "cycleStateSamples", ",", "cycleMeans", ",", 
+     "cycleMinimums", ",", "cycleRecurrence", ",", "relativeChanges", ",", 
+     "birdCycleMeanTrend"}], "]"}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"cycleTimes", "[", 
+     RowBox[{"cycleNumber_Integer", ",", 
+      RowBox[{"samples_Integer", ":", "1500"}]}], "]"}], ":=", 
+    RowBox[{"Most", "[", 
+     RowBox[{"Subdivide", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"cycleNumber", "-", "1"}], ")"}], "*", "forcingPeriod"}], ",", 
+       RowBox[{"cycleNumber", "*", "forcingPeriod"}], ",", "samples"}], "]"}],
+      "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"cycleStateSamples", "[", 
+     RowBox[{"solution_List", ",", "cycleNumber_Integer"}], "]"}], ":=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"evaluateState", "[", 
+       RowBox[{"solution", ",", "sampleTime"}], "]"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"sampleTime", ",", 
+        RowBox[{"cycleTimes", "[", "cycleNumber", "]"}]}], "}"}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"cycleMeans", "[", 
+     RowBox[{"solution_List", ",", "cycleNumber_Integer"}], "]"}], ":=", 
+    RowBox[{"Map", "[", 
+     RowBox[{"Mean", ",", 
+      RowBox[{"Transpose", "[", 
+       RowBox[{"cycleStateSamples", "[", 
+        RowBox[{"solution", ",", "cycleNumber"}], "]"}], "]"}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"cycleMinimums", "[", 
+     RowBox[{"solution_List", ",", "cycleNumber_Integer"}], "]"}], ":=", 
+    RowBox[{"Map", "[", 
+     RowBox[{"Min", ",", 
+      RowBox[{"Transpose", "[", 
+       RowBox[{"cycleStateSamples", "[", 
+        RowBox[{"solution", ",", "cycleNumber"}], "]"}], "]"}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"relativeChanges", "[", "values_List", "]"}], ":=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"values", "[", 
+         RowBox[{"[", 
+          RowBox[{"index", "+", "1"}], "]"}], "]"}], "-", 
+        RowBox[{"values", "[", 
+         RowBox[{"[", "index", "]"}], "]"}]}], ")"}], "/", 
+      RowBox[{"Max", "[", 
+       RowBox[{
+        RowBox[{"Abs", "[", 
+         RowBox[{"values", "[", 
+          RowBox[{"[", "index", "]"}], "]"}], "]"}], ",", 
+        RowBox[{"10", "^", 
+         RowBox[{"-", "30"}]}]}], "]"}]}], ",", 
+     RowBox[{"{", 
+      RowBox[{"index", ",", 
+       RowBox[{
+        RowBox[{"Length", "[", "values", "]"}], "-", "1"}]}], "}"}]}], 
+    "]"}]}], ";"}]}], "Input",
+ CellChangeTimes->{{4.00435745015147*^9, 4.004357450152464*^9}},
+ CellLabel->"In[50]:=",ExpressionUUID->"98d9a0ed-89a0-454d-a057-43b3d5e8fc66"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"cycleRecurrence", "[", "solution_List", "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "previousStates", ",", "finalStates", ",", "absoluteDifferences", ",", 
+        "stateScales", ",", "relativeDifferences"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"previousStates", "=", 
+        RowBox[{"cycleStateSamples", "[", 
+         RowBox[{"solution", ",", 
+          RowBox[{"numberOfCycles", "-", "1"}]}], "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"finalStates", "=", 
+        RowBox[{"cycleStateSamples", "[", 
+         RowBox[{"solution", ",", "numberOfCycles"}], "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"absoluteDifferences", "=", 
+        RowBox[{"Map", "[", 
+         RowBox[{"Max", ",", 
+          RowBox[{"Transpose", "[", 
+           RowBox[{"Abs", "[", 
+            RowBox[{"finalStates", "-", "previousStates"}], "]"}], "]"}]}], 
+         "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"stateScales", "=", 
+        RowBox[{"MapThread", "[", 
+         RowBox[{"Max", ",", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"Map", "[", 
+             RowBox[{"Max", ",", 
+              RowBox[{"Transpose", "[", 
+               RowBox[{"Abs", "[", "previousStates", "]"}], "]"}]}], "]"}], ",", 
+            RowBox[{"Map", "[", 
+             RowBox[{"Max", ",", 
+              RowBox[{"Transpose", "[", 
+               RowBox[{"Abs", "[", "finalStates", "]"}], "]"}]}], "]"}], ",", 
+            RowBox[{"ConstantArray", "[", 
+             RowBox[{"relativeScaleFloor", ",", "3"}], "]"}]}], "}"}]}], 
+         "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"relativeDifferences", "=", 
+        RowBox[{"absoluteDifferences", "/", "stateScales"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"{", 
+        RowBox[{"absoluteDifferences", ",", "relativeDifferences"}], 
+        "}"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"birdCycleMeanTrend", "[", "solution_List", "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"cycles", ",", "birdMeans"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"cycles", "=", 
+       RowBox[{"Range", "[", 
+        RowBox[{
+         RowBox[{"numberOfCycles", "-", "trendCycleCount", "+", "1"}], ",", 
+         "numberOfCycles"}], "]"}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"birdMeans", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"cycleMeans", "[", 
+           RowBox[{"solution", ",", "cycleNumber"}], "]"}], "[", 
+          RowBox[{"[", "3", "]"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"cycleNumber", ",", "cycles"}], "}"}]}], "]"}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"<|", 
+       RowBox[{
+        RowBox[{"\"\<Cycles\>\"", "->", "cycles"}], ",", 
+        RowBox[{"\"\<Means\>\"", "->", "birdMeans"}], ",", 
+        RowBox[{"\"\<Relative changes\>\"", "->", 
+         RowBox[{"relativeChanges", "[", "birdMeans", "]"}]}]}], "|>"}]}]}], 
+    "]"}]}], ";"}]}], "Input",
+ CellChangeTimes->{{4.0043574545077324`*^9, 4.0043574545077324`*^9}},
+ CellLabel->"In[56]:=",ExpressionUUID->"e40f2d9a-50f9-7549-ae9a-66dda67e20fa"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ClearAll", "[", "classifySolution", "]"}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"classifySolution", "[", 
+    RowBox[{"solution_List", ",", "parameterAssociation_Association"}], "]"}],
+    ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "finalMeans", ",", "finalMinimums", ",", "recurrenceResults", ",", 
+       "absoluteRecurrence", ",", "relativeRecurrence", ",", "birdTrend", ",",
+        "maximumBirdMeanChange", ",", "analyticalMeanBugs", ",", 
+       "meanBugIdentityError", ",", "allStatesPositive", ",", 
+       "recurrenceSettled", ",", "noSecularBirdDecline", ",", 
+       "meanBugIdentitySatisfied", ",", "successfulResponse"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"finalMeans", "=", 
+       RowBox[{"cycleMeans", "[", 
+        RowBox[{"solution", ",", "numberOfCycles"}], "]"}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"finalMinimums", "=", 
+       RowBox[{"cycleMinimums", "[", 
+        RowBox[{"solution", ",", "numberOfCycles"}], "]"}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"recurrenceResults", "=", 
+       RowBox[{"cycleRecurrence", "[", "solution", "]"}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"absoluteRecurrence", "=", 
+       RowBox[{"recurrenceResults", "[", 
+        RowBox[{"[", "1", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"relativeRecurrence", "=", 
+       RowBox[{"recurrenceResults", "[", 
+        RowBox[{"[", "2", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"birdTrend", "=", 
+       RowBox[{"birdCycleMeanTrend", "[", "solution", "]"}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"maximumBirdMeanChange", "=", 
+       RowBox[{"Max", "[", 
+        RowBox[{"Abs", "[", 
+         RowBox[{"birdTrend", "[", "\"\<Relative changes\>\"", "]"}], "]"}], 
+        "]"}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"analyticalMeanBugs", "=", 
+       RowBox[{
+        RowBox[{"parameterAssociation", "[", "\"\<mB\>\"", "]"}], "/", 
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{"parameterAssociation", "[", "\"\<f\>\"", "]"}], "*", 
+          RowBox[{"parameterAssociation", "[", "\"\<c\>\"", "]"}]}], 
+         ")"}]}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"meanBugIdentityError", "=", 
+       RowBox[{"Abs", "[", 
+        RowBox[{
+         RowBox[{"finalMeans", "[", 
+          RowBox[{"[", "2", "]"}], "]"}], "-", "analyticalMeanBugs"}], 
+        "]"}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"allStatesPositive", "=", 
+       RowBox[{
+        RowBox[{"And", "@@", 
+         RowBox[{"Thread", "[", 
+          RowBox[{"finalMinimums", ">", "0"}], "]"}]}], "&&", 
+        RowBox[{
+         RowBox[{"finalMinimums", "[", 
+          RowBox[{"[", "3", "]"}], "]"}], ">", "relativeScaleFloor"}]}]}], ";",
+       "\[IndentingNewLine]", 
+      RowBox[{"recurrenceSettled", "=", 
+       RowBox[{
+        RowBox[{"And", "@@", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{"absoluteRecurrence", "[", 
+              RowBox[{"[", "stateIndex", "]"}], "]"}], "<=", 
+             "absoluteRecurrenceTolerance"}], "||", 
+            RowBox[{
+             RowBox[{"relativeRecurrence", "[", 
+              RowBox[{"[", "stateIndex", "]"}], "]"}], "<=", 
+             "relativeStateRecurrenceTolerance"}]}], ",", 
+           RowBox[{"{", 
+            RowBox[{"stateIndex", ",", "3"}], "}"}]}], "]"}]}], "&&", 
+        RowBox[{
+         RowBox[{"relativeRecurrence", "[", 
+          RowBox[{"[", "3", "]"}], "]"}], "<=", 
+         "relativeBirdRecurrenceTolerance"}]}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"noSecularBirdDecline", "=", 
+       RowBox[{"allStatesPositive", "&&", 
+        RowBox[{
+        "maximumBirdMeanChange", "<=", 
+         "relativeBirdMeanChangeTolerance"}]}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"meanBugIdentitySatisfied", "=", 
+       RowBox[{"meanBugIdentityError", "<=", "meanBugIdentityTolerance"}]}], ";",
+       "\[IndentingNewLine]", 
+      RowBox[{"successfulResponse", "=", 
+       RowBox[{
+       "allStatesPositive", "&&", "recurrenceSettled", "&&", 
+        "noSecularBirdDecline", "&&", "meanBugIdentitySatisfied"}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"<|", 
+       RowBox[{
+        RowBox[{"\"\<Final means\>\"", "->", "finalMeans"}], ",", 
+        RowBox[{"\"\<Final minimums\>\"", "->", "finalMinimums"}], ",", 
+        RowBox[{"\"\<Absolute recurrence\>\"", "->", "absoluteRecurrence"}], ",", 
+        RowBox[{"\"\<Relative recurrence\>\"", "->", "relativeRecurrence"}], ",", 
+        RowBox[{"\"\<Maximum absolute recurrence\>\"", "->", 
+         RowBox[{"Max", "[", "absoluteRecurrence", "]"}]}], ",", 
+        RowBox[{"\"\<Relative Bird recurrence\>\"", "->", 
+         RowBox[{"relativeRecurrence", "[", 
+          RowBox[{"[", "3", "]"}], "]"}]}], ",", 
+        RowBox[{"\"\<Bird cycle means\>\"", "->", 
+         RowBox[{"birdTrend", "[", "\"\<Means\>\"", "]"}]}], ",", 
+        RowBox[{"\"\<Maximum Bird mean change\>\"", "->", 
+         "maximumBirdMeanChange"}], ",", 
+        RowBox[{"\"\<Analytical mean Bugs\>\"", "->", "analyticalMeanBugs"}], 
+        ",", 
+        RowBox[{"\"\<Mean-Bug identity error\>\"", "->", 
+         "meanBugIdentityError"}], ",", 
+        RowBox[{"\"\<All states positive\>\"", "->", "allStatesPositive"}], ",", 
+        RowBox[{"\"\<Recurrence settled\>\"", "->", "recurrenceSettled"}], ",", 
+        RowBox[{"\"\<No secular Bird decline\>\"", "->", 
+         "noSecularBirdDecline"}], ",", 
+        RowBox[{"\"\<Mean-Bug identity satisfied\>\"", "->", 
+         "meanBugIdentitySatisfied"}], ",", 
+        RowBox[{"\"\<Positive settled recurring response\>\"", "->", 
+         "successfulResponse"}]}], "|>"}]}]}], "]"}]}], ";"}]}], "Input",
+ CellChangeTimes->{{4.004357458930645*^9, 4.004357458930645*^9}},
+ CellLabel->"In[58]:=",ExpressionUUID->"24d57179-e582-ec43-80c2-8a69b0467809"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"baselineConditionResults", "=", 
+    RowBox[{"Association", "[", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"Module", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"solutionValue", ",", "diagnosticsValue"}], "}"}], ",", 
+         RowBox[{
+          RowBox[{"solutionValue", "=", 
+           RowBox[{"solveSensitivityScenario", "[", 
+            RowBox[{"baselineParameters", ",", 
+             RowBox[{
+              RowBox[{"testConditions", "[", "conditionName", "]"}], 
+              "[", "\"\<Mean water\>\"", "]"}], ",", 
+             RowBox[{
+              RowBox[{"testConditions", "[", "conditionName", "]"}], 
+              "[", "\"\<Storage strength\>\"", "]"}], ",", 
+             "baselineInitialState"}], "]"}]}], ";", "\[IndentingNewLine]", 
+          RowBox[{"diagnosticsValue", "=", 
+           RowBox[{"classifySolution", "[", 
+            RowBox[{"solutionValue", ",", "baselineParameters"}], "]"}]}], ";",
+           "\[IndentingNewLine]", 
+          RowBox[{"conditionName", "->", "diagnosticsValue"}]}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"conditionName", ",", "conditionNames"}], "}"}]}], "]"}], 
+     "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"baselineVerificationRows", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"conditionName", ",", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{
+            RowBox[{"baselineConditionResults", "[", "conditionName", "]"}], 
+            "[", "\"\<Final means\>\"", "]"}], "[", 
+           RowBox[{"[", "3", "]"}], "]"}], ",", "8"}], "]"}], ",", 
+        RowBox[{"ScientificForm", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"baselineConditionResults", "[", "conditionName", "]"}], 
+           "[", "\"\<Maximum Bird mean change\>\"", "]"}], ",", "4"}], "]"}], 
+        ",", 
+        RowBox[{
+         RowBox[{"baselineConditionResults", "[", "conditionName", "]"}], 
+         "[", "\"\<Positive settled recurring response\>\"", "]"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"conditionName", ",", "conditionNames"}], "}"}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"baselineVerificationTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{"baselineVerificationRows", ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Condition\>\"", ",", "\"\<Mean Birds\>\"", 
+          ",", "\"\<Maximum Bird mean change\>\"", 
+          ",", "\"\<Settled response\>\""}], "}"}]}], "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", "baselineVerificationTable"}], "Input",
+ CellChangeTimes->{{4.0043574634996605`*^9, 4.0043574634996605`*^9}},
+ CellLabel->"In[60]:=",ExpressionUUID->"073fd761-a742-dc4c-b724-352af1d0056d"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Condition\"\>", "\<\"Mean Birds\"\>", "\<\"Maximum Bird mean change\
+\"\>", "\<\"Settled response\"\>"},
+    {"\<\"Epsilon 0.44 natural\"\>", "0.02933483932772406`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.514\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-4\"\>"]}],
+        ShowStringCharacters->False],
+       0.00015140663589151114`,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "False"},
+    {"\<\"Epsilon 0.46 natural\"\>", "0.18177675460172274`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.108\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.1076715377668925`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"Omega 0.44 Moderate\"\>", "0.10020981223194261`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.128\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-8\"\>"]}],
+        ShowStringCharacters->False],
+       1.1275783766372661`*^-8,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.0044007532322083`*^9},
+ CellLabel->"Out[63]=",ExpressionUUID->"6023485e-614f-e547-8d41-f8eb3a940b8c"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"parameterSensitivityResults", "=", 
+    RowBox[{"Flatten", "[", 
+     RowBox[{
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{"Module", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+           "parameterAssociation", ",", "parameterKey", ",", 
+            "parameterValue"}], "}"}], ",", 
+          RowBox[{
+           RowBox[{"parameterAssociation", "=", 
+            RowBox[{"Association", "[", 
+             RowBox[{"Normal", "[", "baselineParameters", "]"}], "]"}]}], ";",
+            "\[IndentingNewLine]", 
+           RowBox[{"parameterKey", "=", 
+            RowBox[{"parameterTest", "[", "\"\<Parameter key\>\"", "]"}]}], ";",
+            "\[IndentingNewLine]", 
+           RowBox[{"parameterValue", "=", 
+            RowBox[{"parameterTest", "[", "\"\<Parameter value\>\"", "]"}]}], 
+           ";", "\[IndentingNewLine]", 
+           RowBox[{"AssociateTo", "[", 
+            RowBox[{"parameterAssociation", ",", 
+             RowBox[{"parameterKey", "->", "parameterValue"}]}], "]"}], ";", 
+           "\[IndentingNewLine]", 
+           RowBox[{"Table", "[", 
+            RowBox[{
+             RowBox[{"Module", "[", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{"solutionValue", ",", "diagnosticsValue"}], "}"}], ",", 
+               RowBox[{
+                RowBox[{"solutionValue", "=", 
+                 RowBox[{"solveSensitivityScenario", "[", 
+                  RowBox[{"parameterAssociation", ",", 
+                   RowBox[{
+                    RowBox[{"testConditions", "[", "conditionName", "]"}], 
+                    "[", "\"\<Mean water\>\"", "]"}], ",", 
+                   RowBox[{
+                    RowBox[{"testConditions", "[", "conditionName", "]"}], 
+                    "[", "\"\<Storage strength\>\"", "]"}], ",", 
+                   "baselineInitialState"}], "]"}]}], ";", 
+                "\[IndentingNewLine]", 
+                RowBox[{"diagnosticsValue", "=", 
+                 RowBox[{"classifySolution", "[", 
+                  RowBox[{"solutionValue", ",", "parameterAssociation"}], 
+                  "]"}]}], ";", "\[IndentingNewLine]", 
+                RowBox[{"<|", 
+                 RowBox[{
+                  RowBox[{"\"\<Parameter meaning\>\"", "->", 
+                   RowBox[{
+                   "parameterTest", "[", "\"\<Parameter meaning\>\"", "]"}]}],
+                   ",", 
+                  RowBox[{"\"\<Parameter key\>\"", "->", "parameterKey"}], ",", 
+                  RowBox[{"\"\<Parameter value\>\"", "->", "parameterValue"}],
+                   ",", 
+                  RowBox[{"\"\<Scenario label\>\"", "->", 
+                   RowBox[{
+                   "parameterTest", "[", "\"\<Scenario label\>\"", "]"}]}], ",", 
+                  RowBox[{"\"\<Condition\>\"", "->", "conditionName"}], ",", 
+                  RowBox[{"\"\<Diagnostics\>\"", "->", "diagnosticsValue"}]}],
+                  "|>"}]}]}], "]"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"conditionName", ",", "conditionNames"}], "}"}]}], 
+            "]"}]}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"parameterTest", ",", "parameterTestDefinitions"}], "}"}]}], 
+       "]"}], ",", "2"}], "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{"Length", "[", "parameterSensitivityResults", "]"}]}], "Input",
+ CellChangeTimes->{{4.004357467887743*^9, 4.004357467887743*^9}},
+ CellLabel->"In[64]:=",ExpressionUUID->"97471076-f29b-844d-81f1-eed4e607348f"],
+
+Cell[BoxData["27"], "Output",
+ CellChangeTimes->{4.004401213102787*^9},
+ CellLabel->"Out[65]=",ExpressionUUID->"ce3cc8ad-9b8a-da42-8c64-90b8dd84da65"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ClearAll", "[", "classificationText", "]"}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"classificationText", "[", "classificationValue_", "]"}], ":=", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{"TrueQ", "[", "classificationValue", "]"}], ",", "\"\<Pass\>\"",
+       ",", "\"\<Not established\>\""}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"parameterClassificationMatrix", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"parameterTest", "[", "\"\<Parameter key\>\"", "]"}], ",", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{"parameterTest", "[", "\"\<Parameter value\>\"", "]"}], ",",
+           "4"}], "]"}], ",", 
+        RowBox[{"Sequence", "@@", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"Module", "[", 
+            RowBox[{
+             RowBox[{"{", "matchingResult", "}"}], ",", 
+             RowBox[{
+              RowBox[{"matchingResult", "=", 
+               RowBox[{"SelectFirst", "[", 
+                RowBox[{"parameterSensitivityResults", ",", 
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"TrueQ", "[", 
+                    RowBox[{
+                    RowBox[{"#", "[", "\"\<Parameter key\>\"", "]"}], "===", 
+                    RowBox[{
+                    "parameterTest", "[", "\"\<Parameter key\>\"", "]"}]}], 
+                    "]"}], "&&", 
+                   RowBox[{"TrueQ", "[", 
+                    RowBox[{
+                    RowBox[{"#", "[", "\"\<Parameter value\>\"", "]"}], "===", 
+                    RowBox[{
+                    "parameterTest", "[", "\"\<Parameter value\>\"", "]"}]}], 
+                    "]"}], "&&", 
+                   RowBox[{"TrueQ", "[", 
+                    RowBox[{
+                    RowBox[{"#", "[", "\"\<Condition\>\"", "]"}], "===", 
+                    "conditionName"}], "]"}]}], "&"}]}], "]"}]}], ";", 
+              "\[IndentingNewLine]", 
+              RowBox[{"classificationText", "[", 
+               RowBox[{
+                RowBox[{"matchingResult", "[", "\"\<Diagnostics\>\"", "]"}], 
+                "[", "\"\<Positive settled recurring response\>\"", "]"}], 
+               "]"}]}]}], "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"conditionName", ",", "conditionNames"}], "}"}]}], 
+          "]"}]}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"parameterTest", ",", "parameterTestDefinitions"}], "}"}]}], 
+     "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"parameterClassificationTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{"parameterClassificationMatrix", ",", 
+        RowBox[{"Join", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"\"\<Parameter\>\"", ",", "\"\<Value\>\""}], "}"}], ",", 
+          "conditionNames"}], "]"}]}], "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Center"}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", "parameterClassificationTable"}], \
+"Input",
+ CellChangeTimes->{{4.0043574721853313`*^9, 4.0043574721853313`*^9}},
+ CellLabel->"In[66]:=",ExpressionUUID->"0a0c4e8f-ad77-3847-a6aa-968b019589cb"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Parameter\"\>", "\<\"Value\"\>", "\<\"Epsilon 0.44 natural\"\>", \
+"\<\"Epsilon 0.46 natural\"\>", "\<\"Omega 0.44 Moderate\"\>"},
+    {"\<\"mB\"\>", "0.15`4.", "\<\"Pass\"\>", "\<\"Pass\"\>", "\<\"Pass\"\>"},
+    {"\<\"mB\"\>", 
+     "0.2`4.", "\<\"Not established\"\>", "\<\"Pass\"\>", "\<\"Pass\"\>"},
+    {"\<\"mB\"\>", 
+     "0.25`4.", "\<\"Not established\"\>", "\<\"Not established\"\>", \
+"\<\"Not established\"\>"},
+    {"\<\"f\"\>", 
+     "0.4`4.", "\<\"Not established\"\>", "\<\"Not established\"\>", "\<\"Not \
+established\"\>"},
+    {"\<\"f\"\>", 
+     "0.5`4.", "\<\"Not established\"\>", "\<\"Pass\"\>", "\<\"Pass\"\>"},
+    {"\<\"f\"\>", "0.65`4.", "\<\"Pass\"\>", "\<\"Pass\"\>", "\<\"Pass\"\>"},
+    {"\<\"r\"\>", 
+     "0.75`4.", "\<\"Not established\"\>", "\<\"Not established\"\>", \
+"\<\"Not established\"\>"},
+    {"\<\"r\"\>", 
+     "1.`4.", "\<\"Not established\"\>", "\<\"Pass\"\>", "\<\"Pass\"\>"},
+    {"\<\"r\"\>", "1.25`4.", "\<\"Pass\"\>", "\<\"Pass\"\>", "\<\"Pass\"\>"}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Center}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.004401213404375*^9},
+ CellLabel->"Out[70]=",ExpressionUUID->"093131a6-9c42-f74e-a8f2-c285fb7061ee"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"epsilonSensitivitySummary", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"Module", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+         "lowerResult", ",", "upperResult", ",", "lowerClassification", ",", 
+          "upperClassification", ",", "bracketInterpretation"}], "}"}], ",", 
+        RowBox[{
+         RowBox[{"lowerResult", "=", 
+          RowBox[{"SelectFirst", "[", 
+           RowBox[{"parameterSensitivityResults", ",", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"TrueQ", "[", 
+               RowBox[{
+                RowBox[{"#", "[", "\"\<Parameter key\>\"", "]"}], "===", 
+                RowBox[{
+                "parameterTest", "[", "\"\<Parameter key\>\"", "]"}]}], "]"}],
+               "&&", 
+              RowBox[{"TrueQ", "[", 
+               RowBox[{
+                RowBox[{"#", "[", "\"\<Parameter value\>\"", "]"}], "===", 
+                RowBox[{
+                "parameterTest", "[", "\"\<Parameter value\>\"", "]"}]}], 
+               "]"}], "&&", 
+              RowBox[{"TrueQ", "[", 
+               RowBox[{
+                RowBox[{"#", "[", "\"\<Condition\>\"", "]"}], 
+                "===", "\"\<Epsilon 0.44 natural\>\""}], "]"}]}], "&"}]}], 
+           "]"}]}], ";", "\[IndentingNewLine]", 
+         RowBox[{"upperResult", "=", 
+          RowBox[{"SelectFirst", "[", 
+           RowBox[{"parameterSensitivityResults", ",", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"TrueQ", "[", 
+               RowBox[{
+                RowBox[{"#", "[", "\"\<Parameter key\>\"", "]"}], "===", 
+                RowBox[{
+                "parameterTest", "[", "\"\<Parameter key\>\"", "]"}]}], "]"}],
+               "&&", 
+              RowBox[{"TrueQ", "[", 
+               RowBox[{
+                RowBox[{"#", "[", "\"\<Parameter value\>\"", "]"}], "===", 
+                RowBox[{
+                "parameterTest", "[", "\"\<Parameter value\>\"", "]"}]}], 
+               "]"}], "&&", 
+              RowBox[{"TrueQ", "[", 
+               RowBox[{
+                RowBox[{"#", "[", "\"\<Condition\>\"", "]"}], 
+                "===", "\"\<Epsilon 0.46 natural\>\""}], "]"}]}], "&"}]}], 
+           "]"}]}], ";", "\[IndentingNewLine]", 
+         RowBox[{"lowerClassification", "=", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{
+            RowBox[{"lowerResult", "[", "\"\<Diagnostics\>\"", "]"}], 
+            "[", "\"\<Positive settled recurring response\>\"", "]"}], 
+           "]"}]}], ";", "\[IndentingNewLine]", 
+         RowBox[{"upperClassification", "=", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{
+            RowBox[{"upperResult", "[", "\"\<Diagnostics\>\"", "]"}], 
+            "[", "\"\<Positive settled recurring response\>\"", "]"}], 
+           "]"}]}], ";", "\[IndentingNewLine]", 
+         RowBox[{"bracketInterpretation", "=", 
+          RowBox[{"Which", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"!", "lowerClassification"}], "&&", 
+             "upperClassification"}], 
+            ",", "\"\<Original tested classification retained\>\"", ",", 
+            RowBox[{"lowerClassification", "&&", "upperClassification"}], 
+            ",", "\"\<Transition moved to 0.44 or below\>\"", ",", 
+            RowBox[{
+             RowBox[{"!", "lowerClassification"}], "&&", 
+             RowBox[{"!", "upperClassification"}]}], 
+            ",", "\"\<Transition moved to 0.46 or above\>\"", ",", "True", 
+            ",", "\"\<Inspect diagnostics\>\""}], "]"}]}], ";", 
+         "\[IndentingNewLine]", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"parameterTest", "[", "\"\<Parameter key\>\"", "]"}], ",", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{"parameterTest", "[", "\"\<Parameter value\>\"", "]"}], ",",
+              "4"}], "]"}], ",", "lowerClassification", ",", 
+           "upperClassification", ",", "bracketInterpretation"}], "}"}]}]}], 
+       "]"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"parameterTest", ",", "parameterTestDefinitions"}], "}"}]}], 
+     "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"epsilonSensitivityTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{"epsilonSensitivitySummary", ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Parameter\>\"", ",", "\"\<Value\>\"", 
+          ",", "\"\<0.44 settled\>\"", ",", "\"\<0.46 settled\>\"", 
+          ",", "\"\<Interpretation\>\""}], "}"}]}], "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", "epsilonSensitivityTable"}], "Input",
+ CellChangeTimes->{{4.0043574774005375`*^9, 4.004357477401535*^9}},
+ CellLabel->"In[71]:=",ExpressionUUID->"d219c271-a873-bd4b-8fdc-d77a2730b9a8"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Parameter\"\>", "\<\"Value\"\>", "\<\"0.44 settled\"\>", "\<\"0.46 \
+settled\"\>", "\<\"Interpretation\"\>"},
+    {"\<\"mB\"\>", "0.15`4.", "True", 
+     "True", "\<\"Transition moved to 0.44 or below\"\>"},
+    {"\<\"mB\"\>", "0.2`4.", "False", 
+     "True", "\<\"Original tested classification retained\"\>"},
+    {"\<\"mB\"\>", "0.25`4.", "False", 
+     "False", "\<\"Transition moved to 0.46 or above\"\>"},
+    {"\<\"f\"\>", "0.4`4.", "False", 
+     "False", "\<\"Transition moved to 0.46 or above\"\>"},
+    {"\<\"f\"\>", "0.5`4.", "False", 
+     "True", "\<\"Original tested classification retained\"\>"},
+    {"\<\"f\"\>", "0.65`4.", "True", 
+     "True", "\<\"Transition moved to 0.44 or below\"\>"},
+    {"\<\"r\"\>", "0.75`4.", "False", 
+     "False", "\<\"Transition moved to 0.46 or above\"\>"},
+    {"\<\"r\"\>", "1.`4.", "False", 
+     "True", "\<\"Original tested classification retained\"\>"},
+    {"\<\"r\"\>", "1.25`4.", "True", 
+     "True", "\<\"Transition moved to 0.44 or below\"\>"}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.0044012135633526`*^9},
+ CellLabel->"Out[73]=",ExpressionUUID->"8ee01055-9bb7-7b4d-ad96-63eadffe2906"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"omegaRobustnessSummary", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"Module", "[", 
+       RowBox[{
+        RowBox[{"{", "omegaResult", "}"}], ",", 
+        RowBox[{
+         RowBox[{"omegaResult", "=", 
+          RowBox[{"SelectFirst", "[", 
+           RowBox[{"parameterSensitivityResults", ",", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"TrueQ", "[", 
+               RowBox[{
+                RowBox[{"#", "[", "\"\<Parameter key\>\"", "]"}], "===", 
+                RowBox[{
+                "parameterTest", "[", "\"\<Parameter key\>\"", "]"}]}], "]"}],
+               "&&", 
+              RowBox[{"TrueQ", "[", 
+               RowBox[{
+                RowBox[{"#", "[", "\"\<Parameter value\>\"", "]"}], "===", 
+                RowBox[{
+                "parameterTest", "[", "\"\<Parameter value\>\"", "]"}]}], 
+               "]"}], "&&", 
+              RowBox[{"TrueQ", "[", 
+               RowBox[{
+                RowBox[{"#", "[", "\"\<Condition\>\"", "]"}], 
+                "===", "\"\<Omega 0.44 Moderate\>\""}], "]"}]}], "&"}]}], 
+           "]"}]}], ";", "\[IndentingNewLine]", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"parameterTest", "[", "\"\<Parameter key\>\"", "]"}], ",", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{"parameterTest", "[", "\"\<Parameter value\>\"", "]"}], ",",
+              "4"}], "]"}], ",", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{
+               RowBox[{"omegaResult", "[", "\"\<Diagnostics\>\"", "]"}], 
+               "[", "\"\<Final minimums\>\"", "]"}], "[", 
+              RowBox[{"[", "3", "]"}], "]"}], ",", "8"}], "]"}], ",", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{
+               RowBox[{"omegaResult", "[", "\"\<Diagnostics\>\"", "]"}], 
+               "[", "\"\<Final means\>\"", "]"}], "[", 
+              RowBox[{"[", "3", "]"}], "]"}], ",", "8"}], "]"}], ",", 
+           RowBox[{"ScientificForm", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"omegaResult", "[", "\"\<Diagnostics\>\"", "]"}], 
+              "[", "\"\<Maximum Bird mean change\>\"", "]"}], ",", "4"}], 
+            "]"}], ",", 
+           RowBox[{"ScientificForm", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"omegaResult", "[", "\"\<Diagnostics\>\"", "]"}], 
+              "[", "\"\<Mean-Bug identity error\>\"", "]"}], ",", "4"}], 
+            "]"}], ",", 
+           RowBox[{
+            RowBox[{"omegaResult", "[", "\"\<Diagnostics\>\"", "]"}], 
+            "[", "\"\<Positive settled recurring response\>\"", "]"}]}], 
+          "}"}]}]}], "]"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"parameterTest", ",", "parameterTestDefinitions"}], "}"}]}], 
+     "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"omegaRobustnessTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{"omegaRobustnessSummary", ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Parameter\>\"", ",", "\"\<Value\>\"", 
+          ",", "\"\<Minimum Birds\>\"", ",", "\"\<Mean Birds\>\"", 
+          ",", "\"\<Bird mean change\>\"", ",", "\"\<Mean-Bug error\>\"", 
+          ",", "\"\<Moderate policy successful\>\""}], "}"}]}], "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", "omegaRobustnessTable"}], "Input",
+ CellChangeTimes->{{4.0043574815316944`*^9, 4.0043574815316944`*^9}},
+ CellLabel->"In[74]:=",ExpressionUUID->"ae60507d-b0ef-774c-a853-382b035774bc"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Parameter\"\>", "\<\"Value\"\>", "\<\"Minimum Birds\"\>", "\<\"Mean \
+Birds\"\>", "\<\"Bird mean change\"\>", "\<\"Mean-Bug error\"\>", \
+"\<\"Moderate policy successful\"\>"},
+    {"\<\"mB\"\>", "0.15`4.", "0.6481628736336277`", "0.8465508079147998`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.422\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.4217955845171154`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"3.367\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-10\"\>"]}],
+        ShowStringCharacters->False],
+       3.3674285582208086`*^-10,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"mB\"\>", "0.2`4.", "0.0659846078726873`", "0.10020981223194261`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.128\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-8\"\>"]}],
+        ShowStringCharacters->False],
+       1.1275783766372661`*^-8,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.468\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.4675543003050961`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"mB\"\>", "0.25`4.", "9.543238737742236`*^-62", 
+     "1.7618433561325897`*^-61", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"3.398\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-30\"\>"]}],
+        ShowStringCharacters->False],
+       3.3975657806538894`*^-30,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"4.374\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-1\"\>"]}],
+        ShowStringCharacters->False],
+       0.43735314629464117`,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "False"},
+    {"\<\"f\"\>", "0.4`4.", "1.3473695500615793`*^-49", 
+     "2.19349311610236`*^-49", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.814\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-18\"\>"]}],
+        ShowStringCharacters->False],
+       1.813751766520765*^-18,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"4.374\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-1\"\>"]}],
+        ShowStringCharacters->False],
+       0.4373531452367021,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "False"},
+    {"\<\"f\"\>", "0.5`4.", "0.0659846078726873`", "0.10020981223194261`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.128\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-8\"\>"]}],
+        ShowStringCharacters->False],
+       1.1275783766372661`*^-8,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.468\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.4675543003050961`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"f\"\>", "0.65`4.", "0.5610743194525087`", "0.8094445771893273`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"2.498\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       2.4978565624816224`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"3.839\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-10\"\>"]}],
+        ShowStringCharacters->False],
+       3.8392133916431703`*^-10,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"r\"\>", "0.75`4.", "1.052498499439573`*^-66", 
+     "1.785473906055099`*^-66", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"4.88\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-35\"\>"]}],
+        ShowStringCharacters->False],
+       4.88023818970085*^-35,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"4.747\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-1\"\>"]}],
+        ShowStringCharacters->False],
+       0.47468291745905744`,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "False"},
+    {"\<\"r\"\>", "1.`4.", "0.0659846078726873`", "0.10020981223194261`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.128\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-8\"\>"]}],
+        ShowStringCharacters->False],
+       1.1275783766372661`*^-8,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.468\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.4675543003050961`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"r\"\>", "1.25`4.", "0.5180405339733508`", "0.7310075065767051`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"4.212\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-10\"\>"]}],
+        ShowStringCharacters->False],
+       4.21205025811374*^-10,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"6.128\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-10\"\>"]}],
+        ShowStringCharacters->False],
+       6.128382246117781*^-10,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.0044012137389584`*^9},
+ CellLabel->"Out[76]=",ExpressionUUID->"042f140d-ca6f-d14d-a58c-f02dcfd1653e"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialConditionResults", "=", 
+    RowBox[{"Flatten", "[", 
+     RowBox[{
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"Module", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"solutionValue", ",", "diagnosticsValue"}], "}"}], ",", 
+            RowBox[{
+             RowBox[{"solutionValue", "=", 
+              RowBox[{"solveSensitivityScenario", "[", 
+               RowBox[{"baselineParameters", ",", 
+                RowBox[{
+                 RowBox[{"testConditions", "[", "conditionName", "]"}], 
+                 "[", "\"\<Mean water\>\"", "]"}], ",", 
+                RowBox[{
+                 RowBox[{"testConditions", "[", "conditionName", "]"}], 
+                 "[", "\"\<Storage strength\>\"", "]"}], ",", 
+                RowBox[{"N", "[", 
+                 RowBox[{
+                 "initialConditionScenarios", "[", "initialConditionName", 
+                  "]"}], "]"}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+             RowBox[{"diagnosticsValue", "=", 
+              RowBox[{"classifySolution", "[", 
+               RowBox[{"solutionValue", ",", "baselineParameters"}], "]"}]}], 
+             ";", "\[IndentingNewLine]", 
+             RowBox[{"<|", 
+              RowBox[{
+               
+               RowBox[{"\"\<Initial-condition name\>\"", "->", 
+                "initialConditionName"}], ",", 
+               RowBox[{"\"\<Initial state\>\"", "->", 
+                RowBox[{
+                "initialConditionScenarios", "[", "initialConditionName", 
+                 "]"}]}], ",", 
+               RowBox[{"\"\<Condition\>\"", "->", "conditionName"}], ",", 
+               RowBox[{"\"\<Diagnostics\>\"", "->", "diagnosticsValue"}]}], 
+              "|>"}]}]}], "]"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"conditionName", ",", "conditionNames"}], "}"}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"initialConditionName", ",", "initialConditionNames"}], 
+         "}"}]}], "]"}], ",", "1"}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{"Length", "[", "initialConditionResults", "]"}]}], "Input",
+ CellChangeTimes->{{4.0043574855784245`*^9, 4.0043574855784245`*^9}},
+ CellLabel->"In[77]:=",ExpressionUUID->"d341bd35-1ba2-2c4b-8ebf-f71b9a24a7f1"],
+
+Cell[BoxData["9"], "Output",
+ CellChangeTimes->{4.0044013548365574`*^9},
+ CellLabel->"Out[78]=",ExpressionUUID->"d1fafad9-9472-6544-acc4-038d0549f241"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialConditionResultsRows", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"resultValue", "[", "\"\<Initial-condition name\>\"", "]"}], ",", 
+        RowBox[{"resultValue", "[", "\"\<Initial state\>\"", "]"}], ",", 
+        RowBox[{"resultValue", "[", "\"\<Condition\>\"", "]"}], ",", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{
+            RowBox[{"resultValue", "[", "\"\<Diagnostics\>\"", "]"}], 
+            "[", "\"\<Final means\>\"", "]"}], "[", 
+           RowBox[{"[", "1", "]"}], "]"}], ",", "8"}], "]"}], ",", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{
+            RowBox[{"resultValue", "[", "\"\<Diagnostics\>\"", "]"}], 
+            "[", "\"\<Final means\>\"", "]"}], "[", 
+           RowBox[{"[", "2", "]"}], "]"}], ",", "8"}], "]"}], ",", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{
+            RowBox[{"resultValue", "[", "\"\<Diagnostics\>\"", "]"}], 
+            "[", "\"\<Final means\>\"", "]"}], "[", 
+           RowBox[{"[", "3", "]"}], "]"}], ",", "8"}], "]"}], ",", 
+        RowBox[{"ScientificForm", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"resultValue", "[", "\"\<Diagnostics\>\"", "]"}], 
+           "[", "\"\<Maximum Bird mean change\>\"", "]"}], ",", "4"}], "]"}], 
+        ",", 
+        RowBox[{
+         RowBox[{"resultValue", "[", "\"\<Diagnostics\>\"", "]"}], 
+         "[", "\"\<Positive settled recurring response\>\"", "]"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"resultValue", ",", "initialConditionResults"}], "}"}]}], 
+     "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialConditionResultsTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{"initialConditionResultsRows", ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Initial condition\>\"", ",", "\"\<Initial state\>\"", 
+          ",", "\"\<Condition\>\"", ",", "\"\<Mean Vegetation\>\"", 
+          ",", "\"\<Mean Bugs\>\"", ",", "\"\<Mean Birds\>\"", 
+          ",", "\"\<Bird mean change\>\"", ",", "\"\<Settled\>\""}], "}"}]}], 
+       "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", "initialConditionResultsTable"}], \
+"Input",
+ CellChangeTimes->{{4.004357493557785*^9, 4.004357493557785*^9}},
+ CellLabel->"In[79]:=",ExpressionUUID->"30991ac6-afb5-da48-91d7-f051a42cde9d"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Initial condition\"\>", "\<\"Initial state\"\>", \
+"\<\"Condition\"\>", "\<\"Mean Vegetation\"\>", "\<\"Mean Bugs\"\>", \
+"\<\"Mean Birds\"\>", "\<\"Bird mean change\"\>", "\<\"Settled\"\>"},
+    {"\<\"Lower biomass\"\>", 
+     RowBox[{"{", 
+      RowBox[{"5", ",", "3", ",", 
+       FractionBox["1", "2"]}], "}"}], "\<\"Epsilon 0.44 natural\"\>", 
+     "4.058663821639429`", "1.9999349113785523`", "0.029331959495002703`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.475\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-4\"\>"]}],
+        ShowStringCharacters->False],
+       0.0001474994216031208,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "False"},
+    {"\<\"Lower biomass\"\>", 
+     RowBox[{"{", 
+      RowBox[{"5", ",", "3", ",", 
+       FractionBox["1", "2"]}], "}"}], "\<\"Epsilon 0.46 natural\"\>", 
+     "4.363553510903058`", "1.9999999992082733`", "0.18177675479998628`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.284\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.2841530001950956`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"Lower biomass\"\>", 
+     RowBox[{"{", 
+      RowBox[{"5", ",", "3", ",", 
+       FractionBox["1", "2"]}], "}"}], "\<\"Omega 0.44 Moderate\"\>", 
+     "4.200419622158143`", "1.9999999998784441`", "0.10020981064577031`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"2.893\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       2.893363157872742*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"Alternative composition\"\>", 
+     RowBox[{"{", 
+      RowBox[{"8", ",", "2", ",", "1"}], 
+      "}"}], "\<\"Epsilon 0.44 natural\"\>", "4.058667596128406`", 
+     "1.9999337803781305`", "0.029333847351535845`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.501\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-4\"\>"]}],
+        ShowStringCharacters->False],
+       0.0001500634060346534,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "False"},
+    {"\<\"Alternative composition\"\>", 
+     RowBox[{"{", 
+      RowBox[{"8", ",", "2", ",", "1"}], 
+      "}"}], "\<\"Epsilon 0.46 natural\"\>", "4.3635535119933415`", 
+     "1.999999998436056`", "0.18177675516227726`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.805\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.8049842611986673`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"Alternative composition\"\>", 
+     RowBox[{"{", 
+      RowBox[{"8", ",", "2", ",", "1"}], "}"}], "\<\"Omega 0.44 Moderate\"\>",
+      "4.200419621669656`", "1.9999999996923725`", "0.10020981056523277`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"9.608\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-10\"\>"]}],
+        ShowStringCharacters->False],
+       9.607952299656566*^-10,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"Baseline\"\>", 
+     RowBox[{"{", 
+      RowBox[{"10", ",", "6", ",", "2"}], 
+      "}"}], "\<\"Epsilon 0.44 natural\"\>", "4.058669579375833`", 
+     "1.9999331872595303`", "0.02933483932772406`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.514\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-4\"\>"]}],
+        ShowStringCharacters->False],
+       0.00015140663589151114`,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "False"},
+    {"\<\"Baseline\"\>", 
+     RowBox[{"{", 
+      RowBox[{"10", ",", "6", ",", "2"}], 
+      "}"}], "\<\"Epsilon 0.46 natural\"\>", "4.363553511183562`", 
+     "1.999999998713407`", "0.18177675460172274`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.108\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.1076715377668925`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"},
+    {"\<\"Baseline\"\>", 
+     RowBox[{"{", 
+      RowBox[{"10", ",", "6", ",", "2"}], 
+      "}"}], "\<\"Omega 0.44 Moderate\"\>", "4.20041962485266`", 
+     "1.9999999985324457`", "0.10020981223194261`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.128\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-8\"\>"]}],
+        ShowStringCharacters->False],
+       1.1275783766372661`*^-8,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], "True"}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.0044013551086903`*^9},
+ CellLabel->"Out[81]=",ExpressionUUID->"b94eb480-b0e2-aa42-ac20-6e4240efdb97"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialConditionSpreadRows", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"Module", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+         "matchingResults", ",", "vegetationMeans", ",", "bugMeans", ",", 
+          "birdMeans"}], "}"}], ",", 
+        RowBox[{
+         RowBox[{"matchingResults", "=", 
+          RowBox[{"Select", "[", 
+           RowBox[{"initialConditionResults", ",", 
+            RowBox[{
+             RowBox[{"TrueQ", "[", 
+              RowBox[{
+               RowBox[{"#", "[", "\"\<Condition\>\"", "]"}], "===", 
+               "conditionName"}], "]"}], "&"}]}], "]"}]}], ";", 
+         "\[IndentingNewLine]", 
+         RowBox[{"vegetationMeans", "=", 
+          RowBox[{"Table", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{
+              RowBox[{"result", "[", "\"\<Diagnostics\>\"", "]"}], 
+              "[", "\"\<Final means\>\"", "]"}], "[", 
+             RowBox[{"[", "1", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"result", ",", "matchingResults"}], "}"}]}], "]"}]}], ";",
+          "\[IndentingNewLine]", 
+         RowBox[{"bugMeans", "=", 
+          RowBox[{"Table", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{
+              RowBox[{"result", "[", "\"\<Diagnostics\>\"", "]"}], 
+              "[", "\"\<Final means\>\"", "]"}], "[", 
+             RowBox[{"[", "2", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"result", ",", "matchingResults"}], "}"}]}], "]"}]}], ";",
+          "\[IndentingNewLine]", 
+         RowBox[{"birdMeans", "=", 
+          RowBox[{"Table", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{
+              RowBox[{"result", "[", "\"\<Diagnostics\>\"", "]"}], 
+              "[", "\"\<Final means\>\"", "]"}], "[", 
+             RowBox[{"[", "3", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"result", ",", "matchingResults"}], "}"}]}], "]"}]}], ";",
+          "\[IndentingNewLine]", 
+         RowBox[{"{", 
+          RowBox[{"conditionName", ",", 
+           RowBox[{"ScientificForm", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"Max", "[", "vegetationMeans", "]"}], "-", 
+              RowBox[{"Min", "[", "vegetationMeans", "]"}]}], ",", "4"}], 
+            "]"}], ",", 
+           RowBox[{"ScientificForm", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"Max", "[", "bugMeans", "]"}], "-", 
+              RowBox[{"Min", "[", "bugMeans", "]"}]}], ",", "4"}], "]"}], ",", 
+           RowBox[{"ScientificForm", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"Max", "[", "birdMeans", "]"}], "-", 
+              RowBox[{"Min", "[", "birdMeans", "]"}]}], ",", "4"}], "]"}]}], 
+          "}"}]}]}], "]"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"conditionName", ",", "conditionNames"}], "}"}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialConditionSpreadTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{"initialConditionSpreadRows", ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Condition\>\"", ",", "\"\<Vegetation mean spread\>\"", 
+          ",", "\"\<Bug mean spread\>\"", ",", "\"\<Bird mean spread\>\""}], 
+         "}"}]}], "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", "initialConditionSpreadTable"}], "Input",
+ CellChangeTimes->{{4.004357501198452*^9, 4.004357501198452*^9}},
+ CellLabel->"In[82]:=",ExpressionUUID->"3fb04a3e-a943-b949-b92a-581d7b38b4c7"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"Condition\"\>", "\<\"Vegetation mean spread\"\>", "\<\"Bug mean \
+spread\"\>", "\<\"Bird mean spread\"\>"},
+    {"\<\"Epsilon 0.44 natural\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"5.758\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-6\"\>"]}],
+        ShowStringCharacters->False],
+       5.757736404099489*^-6,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.724\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-6\"\>"]}],
+        ShowStringCharacters->False],
+       1.7241190219952074`*^-6,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"2.88\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-6\"\>"]}],
+        ShowStringCharacters->False],
+       2.8798327213579167`*^-6,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ]},
+    {"\<\"Epsilon 0.46 natural\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.09\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.0902834191028887`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"7.722\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-10\"\>"]}],
+        ShowStringCharacters->False],
+       7.72217401134867*^-10,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"5.606\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-10\"\>"]}],
+        ShowStringCharacters->False],
+       5.605545194686812*^-10,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ]},
+    {"\<\"Omega 0.44 Moderate\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"3.183\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       3.1830040825298056`*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.346\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.345998423829542*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"1.667\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       1.666709839587277*^-9,
+       AutoDelete->True],
+      ScientificForm[#, 4]& ]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.0044013552812233`*^9},
+ CellLabel->"Out[84]=",ExpressionUUID->"29a892d7-2361-ac4d-a95b-32f7e72b31ef"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ClearAll", "[", "moderatePlotFor", "]"}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"moderatePlotFor", "[", "parameterKey_String", "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"matchingResults", ",", "plotData"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"matchingResults", "=", 
+        RowBox[{"Select", "[", 
+         RowBox[{"parameterSensitivityResults", ",", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"TrueQ", "[", 
+             RowBox[{
+              RowBox[{"#", "[", "\"\<Parameter key\>\"", "]"}], "===", 
+              "parameterKey"}], "]"}], "&&", 
+            RowBox[{"TrueQ", "[", 
+             RowBox[{
+              RowBox[{"#", "[", "\"\<Condition\>\"", "]"}], 
+              "===", "\"\<Omega 0.44 Moderate\>\""}], "]"}]}], "&"}]}], 
+         "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"plotData", "=", 
+        RowBox[{"SortBy", "[", 
+         RowBox[{
+          RowBox[{"Table", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"N", "[", 
+               RowBox[{"resultValue", "[", "\"\<Parameter value\>\"", "]"}], 
+               "]"}], ",", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"resultValue", "[", "\"\<Diagnostics\>\"", "]"}], 
+                "[", "\"\<Final means\>\"", "]"}], "[", 
+               RowBox[{"[", "3", "]"}], "]"}]}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"resultValue", ",", "matchingResults"}], "}"}]}], "]"}], 
+          ",", "First"}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"ListLinePlot", "[", 
+        RowBox[{"plotData", ",", 
+         RowBox[{"Frame", "->", "True"}], ",", 
+         RowBox[{"Axes", "->", "False"}], ",", 
+         RowBox[{"FrameLabel", "->", 
+          RowBox[{"{", 
+           RowBox[{"parameterKey", ",", "\"\<Mean Bird biomass\>\""}], 
+           "}"}]}], ",", 
+         RowBox[{"PlotMarkers", "->", "Automatic"}], ",", 
+         RowBox[{"PlotStyle", "->", 
+          RowBox[{"Directive", "[", 
+           RowBox[{"Blue", ",", 
+            RowBox[{"AbsoluteThickness", "[", "2.3", "]"}]}], "]"}]}], ",", 
+         RowBox[{"PlotRange", "->", "All"}], ",", 
+         RowBox[{"PlotLabel", "->", 
+          RowBox[{"Row", "[", 
+           RowBox[{"{", 
+            
+            RowBox[{"\"\<Moderate-policy sensitivity to \>\"", ",", 
+             "parameterKey"}], "}"}], "]"}]}], ",", 
+         RowBox[{"ImageSize", "->", "Medium"}]}], "]"}]}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"moderateOmegaPlots", "=", 
+    RowBox[{"moderatePlotFor", "/@", 
+     RowBox[{"{", 
+      RowBox[{"\"\<mB\>\"", ",", "\"\<f\>\"", ",", "\"\<r\>\""}], "}"}]}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{"GraphicsRow", "[", 
+  RowBox[{"moderateOmegaPlots", ",", 
+   RowBox[{"Spacings", "->", "0.4"}], ",", 
+   RowBox[{"ImageSize", "->", "Large"}]}], "]"}]}], "Input",
+ CellChangeTimes->{{4.004357523211838*^9, 4.004357523211838*^9}},
+ CellLabel->"In[85]:=",ExpressionUUID->"dbd4abef-30ba-9945-ac85-dbad2917c094"],
+
+Cell[BoxData[
+ GraphicsBox[{{}, {InsetBox[
+     GraphicsBox[{{}, 
+       InterpretationBox[{
+         TagBox[{{{}, {}, 
+            TagBox[
+             {RGBColor[0, 0, 1], PointSize[
+               NCache[
+                Rational[7, 360], 0.019444444444444445`]], AbsoluteThickness[
+              2.3], LineBox[{{0.15, 0.8465508079147998}, {0.2, 
+               0.10020981223194261`}, {0.25, 1.7618433561325897`*^-61}}]},
+             Annotation[#, "Charting`Private`Tag#1"]& ]}, 
+           TagBox[
+            {RGBColor[0, 0, 1], PointSize[
+              NCache[
+               Rational[7, 360], 0.019444444444444445`]], AbsoluteThickness[
+             2.3], GeometricTransformationBox[InsetBox[
+               FormBox[
+                StyleBox[
+                 GraphicsBox[
+                  {EdgeForm[None], DiskBox[{0, 0}]},
+                  PlotRangePadding->Scaled[0.15]],
+                 StripOnInput->False,
+                 GraphicsBoxOptions->{DefaultBaseStyle->Directive[
+                   PointSize[
+                    Rational[7, 360]], 
+                   RGBColor[0, 0, 1], 
+                   AbsoluteThickness[2.3]]}],
+                TraditionalForm], {0., 0.}, Automatic, Offset[10.976]], {{{
+              0.15, 0.8465508079147998}}, {{0.2, 0.10020981223194261`}}, {{
+              0.25, 1.7618433561325897`*^-61}}}]},
+            Annotation[#, "Charting`Private`Tag#1"]& ]},
+          {
+          "WolframDynamicHighlight", <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>}], 
+         StyleBox[
+          DynamicBox[(Charting`HighlightActionBox["DynamicHighlight", {}, 
+            Slot["HighlightElements"], 
+            Slot["LayoutOptions"], 
+            Slot["Meta"], 
+            Charting`HighlightActionFunction["DynamicHighlight", {{{}, {}, 
+               Annotation[{
+                 Hue[0.67, 0.6, 0.6], 
+                 Directive[
+                  PointSize[
+                   Rational[7, 360]], 
+                  RGBColor[0, 0, 1], 
+                  AbsoluteThickness[2.3]], 
+                 
+                 Line[{{0.15, 0.8465508079147998}, {0.2, 
+                  0.10020981223194261`}, {0.25, 1.7618433561325897`*^-61}}]}, 
+                "Charting`Private`Tag#1"]}, {
+               Annotation[{
+                 Directive[
+                  PointSize[
+                   Rational[7, 360]], 
+                  RGBColor[0, 0, 1], 
+                  AbsoluteThickness[2.3]], 
+                 GeometricTransformation[
+                  Inset[
+                   Style[
+                    Graphics[{
+                    EdgeForm[], 
+                    Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                    GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    PointSize[
+                    Rational[7, 360]], 
+                    RGBColor[0, 0, 1], 
+                    AbsoluteThickness[2.3]]}], {0., 0.}, Automatic, 
+                   Offset[10.976]], {{{0.15, 0.8465508079147998}}, {{0.2, 
+                  0.10020981223194261`}}, {{0.25, 
+                  1.7618433561325897`*^-61}}}]}, 
+                "Charting`Private`Tag#1"]}}, <|
+             "HighlightElements" -> <|
+               "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+              "LayoutOptions" -> <|
+               "PanelPlotLayout" -> <||>, 
+                "PlotRange" -> {{0.14791666666666722`, 0.25}, {
+                  0, 0.8465508079147998}}, 
+                "Frame" -> {{True, True}, {True, True}}, 
+                "AxesOrigin" -> {0.14791666666666722`, 0}, 
+                "ImageSize" -> {360, 360/GoldenRatio}, 
+                "Axes" -> {False, False}, "LabelStyle" -> {}, "AspectRatio" -> 
+                GoldenRatio^(-1), "DefaultStyle" -> {
+                  Directive[
+                   PointSize[
+                    Rational[7, 360]], 
+                   RGBColor[0, 0, 1], 
+                   AbsoluteThickness[2.3]]}, 
+                "HighlightLabelingFunctions" -> <|
+                 "CoordinatesToolOptions" -> ({
+                    (Identity[#]& )[
+                    Part[#, 1]], 
+                    (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                  "ScalingFunctions" -> {{Identity, Identity}, {
+                    Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+                False|>, 
+              "Meta" -> <|
+               "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+                "Function" -> ListLinePlot, "GroupHighlight" -> 
+                False|>|>]]& )[<|
+            "HighlightElements" -> <|
+              "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+             "LayoutOptions" -> <|
+              "PanelPlotLayout" -> <||>, 
+               "PlotRange" -> {{0.14791666666666722`, 0.25}, {
+                 0, 0.8465508079147998}}, 
+               "Frame" -> {{True, True}, {True, True}}, 
+               "AxesOrigin" -> {0.14791666666666722`, 0}, 
+               "ImageSize" -> {360, 360/GoldenRatio}, 
+               "Axes" -> {False, False}, "LabelStyle" -> {}, "AspectRatio" -> 
+               GoldenRatio^(-1), "DefaultStyle" -> {
+                 Directive[
+                  PointSize[
+                   Rational[7, 360]], 
+                  RGBColor[0, 0, 1], 
+                  AbsoluteThickness[2.3]]}, 
+               "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                   (Identity[#]& )[
+                    Part[#, 1]], 
+                   (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                 "ScalingFunctions" -> {{Identity, Identity}, {
+                   Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+               False|>, 
+             "Meta" -> <|
+              "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+               "Function" -> ListLinePlot, "GroupHighlight" -> False|>|>],
+           
+           ImageSizeCache->{{4.503599627370496*^15, -4.503599627370496*^15}, {
+            4.503599627370496*^15, -4.503599627370496*^15}}],
+          Selectable->False]},
+        Annotation[{{{}, {}, 
+           Annotation[{
+             Hue[0.67, 0.6, 0.6], 
+             Directive[
+              PointSize[
+               Rational[7, 360]], 
+              RGBColor[0, 0, 1], 
+              AbsoluteThickness[2.3]], 
+             
+             Line[{{0.15, 0.8465508079147998}, {0.2, 0.10020981223194261`}, {
+              0.25, 1.7618433561325897`*^-61}}]}, "Charting`Private`Tag#1"]}, {
+           Annotation[{
+             Directive[
+              PointSize[
+               Rational[7, 360]], 
+              RGBColor[0, 0, 1], 
+              AbsoluteThickness[2.3]], 
+             GeometricTransformation[
+              Inset[
+               Style[
+                Graphics[{
+                  EdgeForm[], 
+                  Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    PointSize[
+                    Rational[7, 360]], 
+                    RGBColor[0, 0, 1], 
+                    AbsoluteThickness[2.3]]}], {0., 0.}, Automatic, 
+               Offset[10.976]], {{{0.15, 0.8465508079147998}}, {{0.2, 
+              0.10020981223194261`}}, {{0.25, 1.7618433561325897`*^-61}}}]}, 
+            "Charting`Private`Tag#1"]}}, <|
+         "HighlightElements" -> <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+          "LayoutOptions" -> <|
+           "PanelPlotLayout" -> <||>, 
+            "PlotRange" -> {{0.14791666666666722`, 0.25}, {
+              0, 0.8465508079147998}}, 
+            "Frame" -> {{True, True}, {True, True}}, 
+            "AxesOrigin" -> {0.14791666666666722`, 0}, 
+            "ImageSize" -> {360, 360/GoldenRatio}, "Axes" -> {False, False}, 
+            "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+            "DefaultStyle" -> {
+              Directive[
+               PointSize[
+                Rational[7, 360]], 
+               RGBColor[0, 0, 1], 
+               AbsoluteThickness[2.3]]}, 
+            "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                (Identity[#]& )[
+                 Part[#, 1]], 
+                (Identity[#]& )[
+                 Part[#, 2]]}& ), 
+              "ScalingFunctions" -> {{Identity, Identity}, {
+                Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+            False|>, 
+          "Meta" -> <|
+           "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+            ListLinePlot, "GroupHighlight" -> False|>|>, 
+         "DynamicHighlight"]], {{}, {}}},
+      AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+      Axes->{False, False},
+      AxesLabel->{None, None},
+      AxesOrigin->{0.14791666666666722`, 0},
+      DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+      DisplayFunction->Identity,
+      Frame->{{True, True}, {True, True}},
+      FrameLabel->{{
+         FormBox[
+          TagBox["\"Mean Bird biomass\"", HoldForm], TraditionalForm], None}, {
+         FormBox[
+          TagBox["\"mB\"", HoldForm], TraditionalForm], None}},
+      FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+      GridLines->{None, None},
+      GridLinesStyle->Directive[
+        GrayLevel[0.5, 0.4]],
+      ImagePadding->{{34.0732421875, 0.49999999999994316`}, {
+       31.343750000000004`, 0.5}},
+      ImageSize->Medium,
+      Method->{
+       "AxisPadding" -> Scaled[0.02], "DefaultBoundaryStyle" -> Automatic, 
+        "DefaultGraphicsInteraction" -> {
+         "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+          "Effects" -> {
+           "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+            "Droplines" -> {
+             "freeformCursorMode" -> True, 
+              "placement" -> {"x" -> "All", "y" -> "None"}}}}, 
+        "DefaultMeshStyle" -> AbsolutePointSize[6], "DefaultPlotStyle" -> {
+          Directive[
+           RGBColor[0.24, 0.6, 0.8], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.95, 0.627, 0.1425], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.455, 0.7, 0.21], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.922526, 0.385626, 0.209179], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.578, 0.51, 0.85], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.772079, 0.431554, 0.102387], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0., 0.6, 0.6], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.9, 0.36, 0.684], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.56, 0.7, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.9, 0.54, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.585, 0.5976, 0.9], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.9, 0.45, 0.45], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.7632186717367253, 0.8174402144034898, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[
+           0.8554632469481959, 0.24885384718327969`, 0.833405387394855], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[
+           0.032972823413648836`, 0.7396719749139476, 0.534700104525218], 
+           AbsoluteThickness[2]]}, "DomainPadding" -> Scaled[0.02], 
+        "RangePadding" -> Scaled[0.05], "OptimizePlotMarkers" -> True, 
+        "IncludeHighlighting" -> Automatic, "HighlightStyle" -> Automatic, 
+        "OptimizePlotMarkers" -> True, "IncludeHighlighting" -> "CurrentSet", 
+        "HighlightStyle" -> Automatic, "OptimizePlotMarkers" -> True, 
+        "CoordinatesToolOptions" -> {"DisplayFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& )}},
+      PlotInteractivity:>True,
+      PlotLabel->FormBox[
+        TemplateBox[{"\"Moderate-policy sensitivity to \"", "\"mB\""}, 
+         "RowDefault"], TraditionalForm],
+      PlotRange->{{0.14791666666666722`, 0.25}, {0, 0.8465508079147998}},
+      PlotRangeClipping->True,
+      PlotRangePadding->{{
+         Scaled[0.02], 
+         Scaled[0.02]}, {
+         Scaled[0.02], 
+         Scaled[0.05]}},
+      Ticks->{Automatic, Automatic}], {96.2, -74.83617071008211}, 
+     ImageScaled[{0.5, 0.5}], {192., 142.54508706682307},
+     BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}], 
+    InsetBox[
+     GraphicsBox[{{}, 
+       InterpretationBox[{
+         TagBox[{{{}, {}, 
+            TagBox[
+             {RGBColor[0, 0, 1], PointSize[
+               NCache[
+                Rational[7, 360], 0.019444444444444445`]], AbsoluteThickness[
+              2.3], LineBox[{{0.4, 2.19349311610236*^-49}, {0.5, 
+               0.10020981223194261`}, {0.65, 0.8094445771893273}}]},
+             Annotation[#, "Charting`Private`Tag#1"]& ]}, 
+           TagBox[
+            {RGBColor[0, 0, 1], PointSize[
+              NCache[
+               Rational[7, 360], 0.019444444444444445`]], AbsoluteThickness[
+             2.3], GeometricTransformationBox[InsetBox[
+               FormBox[
+                StyleBox[
+                 GraphicsBox[
+                  {EdgeForm[None], DiskBox[{0, 0}]},
+                  PlotRangePadding->Scaled[0.15]],
+                 StripOnInput->False,
+                 GraphicsBoxOptions->{DefaultBaseStyle->Directive[
+                   PointSize[
+                    Rational[7, 360]], 
+                   RGBColor[0, 0, 1], 
+                   AbsoluteThickness[2.3]]}],
+                TraditionalForm], {0., 0.}, Automatic, Offset[10.976]], {{{
+              0.4, 2.19349311610236*^-49}}, {{0.5, 0.10020981223194261`}}, {{
+              0.65, 0.8094445771893273}}}]},
+            Annotation[#, "Charting`Private`Tag#1"]& ]},
+          {
+          "WolframDynamicHighlight", <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>}], 
+         StyleBox[
+          DynamicBox[(Charting`HighlightActionBox["DynamicHighlight", {}, 
+            Slot["HighlightElements"], 
+            Slot["LayoutOptions"], 
+            Slot["Meta"], 
+            Charting`HighlightActionFunction["DynamicHighlight", {{{}, {}, 
+               Annotation[{
+                 Hue[0.67, 0.6, 0.6], 
+                 Directive[
+                  PointSize[
+                   Rational[7, 360]], 
+                  RGBColor[0, 0, 1], 
+                  AbsoluteThickness[2.3]], 
+                 
+                 Line[{{0.4, 2.19349311610236*^-49}, {0.5, 
+                  0.10020981223194261`}, {0.65, 0.8094445771893273}}]}, 
+                "Charting`Private`Tag#1"]}, {
+               Annotation[{
+                 Directive[
+                  PointSize[
+                   Rational[7, 360]], 
+                  RGBColor[0, 0, 1], 
+                  AbsoluteThickness[2.3]], 
+                 GeometricTransformation[
+                  Inset[
+                   Style[
+                    Graphics[{
+                    EdgeForm[], 
+                    Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                    GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    PointSize[
+                    Rational[7, 360]], 
+                    RGBColor[0, 0, 1], 
+                    AbsoluteThickness[2.3]]}], {0., 0.}, Automatic, 
+                   Offset[10.976]], {{{0.4, 2.19349311610236*^-49}}, {{0.5, 
+                  0.10020981223194261`}}, {{0.65, 0.8094445771893273}}}]}, 
+                "Charting`Private`Tag#1"]}}, <|
+             "HighlightElements" -> <|
+               "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+              "LayoutOptions" -> <|
+               "PanelPlotLayout" -> <||>, 
+                "PlotRange" -> {{0.3947916666666678, 0.65}, {
+                  0, 0.8094445771893273}}, 
+                "Frame" -> {{True, True}, {True, True}}, 
+                "AxesOrigin" -> {0.3947916666666678, 0}, 
+                "ImageSize" -> {360, 360/GoldenRatio}, 
+                "Axes" -> {False, False}, "LabelStyle" -> {}, "AspectRatio" -> 
+                GoldenRatio^(-1), "DefaultStyle" -> {
+                  Directive[
+                   PointSize[
+                    Rational[7, 360]], 
+                   RGBColor[0, 0, 1], 
+                   AbsoluteThickness[2.3]]}, 
+                "HighlightLabelingFunctions" -> <|
+                 "CoordinatesToolOptions" -> ({
+                    (Identity[#]& )[
+                    Part[#, 1]], 
+                    (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                  "ScalingFunctions" -> {{Identity, Identity}, {
+                    Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+                False|>, 
+              "Meta" -> <|
+               "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+                "Function" -> ListLinePlot, "GroupHighlight" -> 
+                False|>|>]]& )[<|
+            "HighlightElements" -> <|
+              "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+             "LayoutOptions" -> <|
+              "PanelPlotLayout" -> <||>, 
+               "PlotRange" -> {{0.3947916666666678, 0.65}, {
+                 0, 0.8094445771893273}}, 
+               "Frame" -> {{True, True}, {True, True}}, 
+               "AxesOrigin" -> {0.3947916666666678, 0}, 
+               "ImageSize" -> {360, 360/GoldenRatio}, 
+               "Axes" -> {False, False}, "LabelStyle" -> {}, "AspectRatio" -> 
+               GoldenRatio^(-1), "DefaultStyle" -> {
+                 Directive[
+                  PointSize[
+                   Rational[7, 360]], 
+                  RGBColor[0, 0, 1], 
+                  AbsoluteThickness[2.3]]}, 
+               "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                   (Identity[#]& )[
+                    Part[#, 1]], 
+                   (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                 "ScalingFunctions" -> {{Identity, Identity}, {
+                   Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+               False|>, 
+             "Meta" -> <|
+              "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+               "Function" -> ListLinePlot, "GroupHighlight" -> False|>|>],
+           
+           ImageSizeCache->{{4.503599627370496*^15, -4.503599627370496*^15}, {
+            4.503599627370496*^15, -4.503599627370496*^15}}],
+          Selectable->False]},
+        Annotation[{{{}, {}, 
+           Annotation[{
+             Hue[0.67, 0.6, 0.6], 
+             Directive[
+              PointSize[
+               Rational[7, 360]], 
+              RGBColor[0, 0, 1], 
+              AbsoluteThickness[2.3]], 
+             
+             Line[{{0.4, 2.19349311610236*^-49}, {0.5, 
+              0.10020981223194261`}, {0.65, 0.8094445771893273}}]}, 
+            "Charting`Private`Tag#1"]}, {
+           Annotation[{
+             Directive[
+              PointSize[
+               Rational[7, 360]], 
+              RGBColor[0, 0, 1], 
+              AbsoluteThickness[2.3]], 
+             GeometricTransformation[
+              Inset[
+               Style[
+                Graphics[{
+                  EdgeForm[], 
+                  Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    PointSize[
+                    Rational[7, 360]], 
+                    RGBColor[0, 0, 1], 
+                    AbsoluteThickness[2.3]]}], {0., 0.}, Automatic, 
+               Offset[10.976]], {{{0.4, 2.19349311610236*^-49}}, {{0.5, 
+              0.10020981223194261`}}, {{0.65, 0.8094445771893273}}}]}, 
+            "Charting`Private`Tag#1"]}}, <|
+         "HighlightElements" -> <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+          "LayoutOptions" -> <|
+           "PanelPlotLayout" -> <||>, 
+            "PlotRange" -> {{0.3947916666666678, 0.65}, {
+              0, 0.8094445771893273}}, 
+            "Frame" -> {{True, True}, {True, True}}, 
+            "AxesOrigin" -> {0.3947916666666678, 0}, 
+            "ImageSize" -> {360, 360/GoldenRatio}, "Axes" -> {False, False}, 
+            "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+            "DefaultStyle" -> {
+              Directive[
+               PointSize[
+                Rational[7, 360]], 
+               RGBColor[0, 0, 1], 
+               AbsoluteThickness[2.3]]}, 
+            "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                (Identity[#]& )[
+                 Part[#, 1]], 
+                (Identity[#]& )[
+                 Part[#, 2]]}& ), 
+              "ScalingFunctions" -> {{Identity, Identity}, {
+                Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+            False|>, 
+          "Meta" -> <|
+           "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+            ListLinePlot, "GroupHighlight" -> False|>|>, 
+         "DynamicHighlight"]], {{}, {}}},
+      AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+      Axes->{False, False},
+      AxesLabel->{None, None},
+      AxesOrigin->{0.3947916666666678, 0},
+      DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+      DisplayFunction->Identity,
+      Frame->{{True, True}, {True, True}},
+      FrameLabel->{{
+         FormBox[
+          TagBox["\"Mean Bird biomass\"", HoldForm], TraditionalForm], None}, {
+         FormBox[
+          TagBox["\"f\"", HoldForm], TraditionalForm], None}},
+      FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+      GridLines->{None, None},
+      GridLinesStyle->Directive[
+        GrayLevel[0.5, 0.4]],
+      ImagePadding->{{34.0732421875, 3.2784797512754267`}, {
+       31.343750000000004`, 0.5}},
+      ImageSize->Medium,
+      Method->{
+       "AxisPadding" -> Scaled[0.02], "DefaultBoundaryStyle" -> Automatic, 
+        "DefaultGraphicsInteraction" -> {
+         "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+          "Effects" -> {
+           "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+            "Droplines" -> {
+             "freeformCursorMode" -> True, 
+              "placement" -> {"x" -> "All", "y" -> "None"}}}}, 
+        "DefaultMeshStyle" -> AbsolutePointSize[6], "DefaultPlotStyle" -> {
+          Directive[
+           RGBColor[0.24, 0.6, 0.8], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.95, 0.627, 0.1425], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.455, 0.7, 0.21], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.922526, 0.385626, 0.209179], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.578, 0.51, 0.85], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.772079, 0.431554, 0.102387], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0., 0.6, 0.6], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.9, 0.36, 0.684], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.56, 0.7, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.9, 0.54, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.585, 0.5976, 0.9], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.9, 0.45, 0.45], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.7632186717367253, 0.8174402144034898, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[
+           0.8554632469481959, 0.24885384718327969`, 0.833405387394855], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[
+           0.032972823413648836`, 0.7396719749139476, 0.534700104525218], 
+           AbsoluteThickness[2]]}, "DomainPadding" -> Scaled[0.02], 
+        "RangePadding" -> Scaled[0.05], "OptimizePlotMarkers" -> True, 
+        "IncludeHighlighting" -> Automatic, "HighlightStyle" -> Automatic, 
+        "OptimizePlotMarkers" -> True, "IncludeHighlighting" -> "CurrentSet", 
+        "HighlightStyle" -> Automatic, "OptimizePlotMarkers" -> True, 
+        "CoordinatesToolOptions" -> {"DisplayFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& )}},
+      PlotInteractivity:>True,
+      PlotLabel->FormBox[
+        TemplateBox[{"\"Moderate-policy sensitivity to \"", "\"f\""}, 
+         "RowDefault"], TraditionalForm],
+      PlotRange->{{0.3947916666666678, 0.65}, {0, 0.8094445771893273}},
+      PlotRangeClipping->True,
+      PlotRangePadding->{{
+         Scaled[0.02], 
+         Scaled[0.02]}, {
+         Scaled[0.02], 
+         Scaled[0.05]}},
+      Ticks->{Automatic, Automatic}], {288.6, -74.83617071008211}, 
+     ImageScaled[{0.5, 0.5}], {192., 142.54508706682307},
+     BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}], 
+    InsetBox[
+     GraphicsBox[{{}, 
+       InterpretationBox[{
+         TagBox[{{{}, {}, 
+            TagBox[
+             {RGBColor[0, 0, 1], PointSize[
+               NCache[
+                Rational[7, 360], 0.019444444444444445`]], AbsoluteThickness[
+              2.3], LineBox[{{0.75, 1.785473906055099*^-66}, {1., 
+               0.10020981223194261`}, {1.25, 0.7310075065767051}}]},
+             Annotation[#, "Charting`Private`Tag#1"]& ]}, 
+           TagBox[
+            {RGBColor[0, 0, 1], PointSize[
+              NCache[
+               Rational[7, 360], 0.019444444444444445`]], AbsoluteThickness[
+             2.3], GeometricTransformationBox[InsetBox[
+               FormBox[
+                StyleBox[
+                 GraphicsBox[
+                  {EdgeForm[None], DiskBox[{0, 0}]},
+                  PlotRangePadding->Scaled[0.15]],
+                 StripOnInput->False,
+                 GraphicsBoxOptions->{DefaultBaseStyle->Directive[
+                   PointSize[
+                    Rational[7, 360]], 
+                   RGBColor[0, 0, 1], 
+                   AbsoluteThickness[2.3]]}],
+                TraditionalForm], {0., 0.}, Automatic, Offset[10.976]], {{{
+              0.75, 1.785473906055099*^-66}}, {{1., 0.10020981223194261`}}, {{
+              1.25, 0.7310075065767051}}}]},
+            Annotation[#, "Charting`Private`Tag#1"]& ]},
+          {
+          "WolframDynamicHighlight", <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>}], 
+         StyleBox[
+          DynamicBox[(Charting`HighlightActionBox["DynamicHighlight", {}, 
+            Slot["HighlightElements"], 
+            Slot["LayoutOptions"], 
+            Slot["Meta"], 
+            Charting`HighlightActionFunction["DynamicHighlight", {{{}, {}, 
+               Annotation[{
+                 Hue[0.67, 0.6, 0.6], 
+                 Directive[
+                  PointSize[
+                   Rational[7, 360]], 
+                  RGBColor[0, 0, 1], 
+                  AbsoluteThickness[2.3]], 
+                 
+                 Line[{{0.75, 1.785473906055099*^-66}, {1., 
+                  0.10020981223194261`}, {1.25, 0.7310075065767051}}]}, 
+                "Charting`Private`Tag#1"]}, {
+               Annotation[{
+                 Directive[
+                  PointSize[
+                   Rational[7, 360]], 
+                  RGBColor[0, 0, 1], 
+                  AbsoluteThickness[2.3]], 
+                 GeometricTransformation[
+                  Inset[
+                   Style[
+                    Graphics[{
+                    EdgeForm[], 
+                    Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                    GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    PointSize[
+                    Rational[7, 360]], 
+                    RGBColor[0, 0, 1], 
+                    AbsoluteThickness[2.3]]}], {0., 0.}, Automatic, 
+                   Offset[10.976]], {{{0.75, 1.785473906055099*^-66}}, {{1., 
+                  0.10020981223194261`}}, {{1.25, 0.7310075065767051}}}]}, 
+                "Charting`Private`Tag#1"]}}, <|
+             "HighlightElements" -> <|
+               "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+              "LayoutOptions" -> <|
+               "PanelPlotLayout" -> <||>, 
+                "PlotRange" -> {{0.7395833333333353, 1.25}, {
+                  0, 0.7310075065767051}}, 
+                "Frame" -> {{True, True}, {True, True}}, 
+                "AxesOrigin" -> {0.7395833333333353, 0}, 
+                "ImageSize" -> {360, 360/GoldenRatio}, 
+                "Axes" -> {False, False}, "LabelStyle" -> {}, "AspectRatio" -> 
+                GoldenRatio^(-1), "DefaultStyle" -> {
+                  Directive[
+                   PointSize[
+                    Rational[7, 360]], 
+                   RGBColor[0, 0, 1], 
+                   AbsoluteThickness[2.3]]}, 
+                "HighlightLabelingFunctions" -> <|
+                 "CoordinatesToolOptions" -> ({
+                    (Identity[#]& )[
+                    Part[#, 1]], 
+                    (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                  "ScalingFunctions" -> {{Identity, Identity}, {
+                    Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+                False|>, 
+              "Meta" -> <|
+               "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+                "Function" -> ListLinePlot, "GroupHighlight" -> 
+                False|>|>]]& )[<|
+            "HighlightElements" -> <|
+              "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+             "LayoutOptions" -> <|
+              "PanelPlotLayout" -> <||>, 
+               "PlotRange" -> {{0.7395833333333353, 1.25}, {
+                 0, 0.7310075065767051}}, 
+               "Frame" -> {{True, True}, {True, True}}, 
+               "AxesOrigin" -> {0.7395833333333353, 0}, 
+               "ImageSize" -> {360, 360/GoldenRatio}, 
+               "Axes" -> {False, False}, "LabelStyle" -> {}, "AspectRatio" -> 
+               GoldenRatio^(-1), "DefaultStyle" -> {
+                 Directive[
+                  PointSize[
+                   Rational[7, 360]], 
+                  RGBColor[0, 0, 1], 
+                  AbsoluteThickness[2.3]]}, 
+               "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                   (Identity[#]& )[
+                    Part[#, 1]], 
+                   (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                 "ScalingFunctions" -> {{Identity, Identity}, {
+                   Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+               False|>, 
+             "Meta" -> <|
+              "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+               "Function" -> ListLinePlot, "GroupHighlight" -> False|>|>],
+           
+           ImageSizeCache->{{4.503599627370496*^15, -4.503599627370496*^15}, {
+            4.503599627370496*^15, -4.503599627370496*^15}}],
+          Selectable->False]},
+        Annotation[{{{}, {}, 
+           Annotation[{
+             Hue[0.67, 0.6, 0.6], 
+             Directive[
+              PointSize[
+               Rational[7, 360]], 
+              RGBColor[0, 0, 1], 
+              AbsoluteThickness[2.3]], 
+             
+             Line[{{0.75, 1.785473906055099*^-66}, {1., 
+              0.10020981223194261`}, {1.25, 0.7310075065767051}}]}, 
+            "Charting`Private`Tag#1"]}, {
+           Annotation[{
+             Directive[
+              PointSize[
+               Rational[7, 360]], 
+              RGBColor[0, 0, 1], 
+              AbsoluteThickness[2.3]], 
+             GeometricTransformation[
+              Inset[
+               Style[
+                Graphics[{
+                  EdgeForm[], 
+                  Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    PointSize[
+                    Rational[7, 360]], 
+                    RGBColor[0, 0, 1], 
+                    AbsoluteThickness[2.3]]}], {0., 0.}, Automatic, 
+               Offset[10.976]], {{{0.75, 1.785473906055099*^-66}}, {{1., 
+              0.10020981223194261`}}, {{1.25, 0.7310075065767051}}}]}, 
+            "Charting`Private`Tag#1"]}}, <|
+         "HighlightElements" -> <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+          "LayoutOptions" -> <|
+           "PanelPlotLayout" -> <||>, 
+            "PlotRange" -> {{0.7395833333333353, 1.25}, {
+              0, 0.7310075065767051}}, 
+            "Frame" -> {{True, True}, {True, True}}, 
+            "AxesOrigin" -> {0.7395833333333353, 0}, 
+            "ImageSize" -> {360, 360/GoldenRatio}, "Axes" -> {False, False}, 
+            "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+            "DefaultStyle" -> {
+              Directive[
+               PointSize[
+                Rational[7, 360]], 
+               RGBColor[0, 0, 1], 
+               AbsoluteThickness[2.3]]}, 
+            "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                (Identity[#]& )[
+                 Part[#, 1]], 
+                (Identity[#]& )[
+                 Part[#, 2]]}& ), 
+              "ScalingFunctions" -> {{Identity, Identity}, {
+                Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+            False|>, 
+          "Meta" -> <|
+           "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+            ListLinePlot, "GroupHighlight" -> False|>|>, 
+         "DynamicHighlight"]], {{}, {}}},
+      AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+      Axes->{False, False},
+      AxesLabel->{None, None},
+      AxesOrigin->{0.7395833333333353, 0},
+      DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+      DisplayFunction->Identity,
+      Frame->{{True, True}, {True, True}},
+      FrameLabel->{{
+         FormBox[
+          TagBox["\"Mean Bird biomass\"", HoldForm], TraditionalForm], None}, {
+         FormBox[
+          TagBox["\"r\"", HoldForm], TraditionalForm], None}},
+      FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+      GridLines->{None, None},
+      GridLinesStyle->Directive[
+        GrayLevel[0.5, 0.4]],
+      ImagePadding->{{34.0732421875, 0.5}, {31.343750000000004`, 0.5}},
+      ImageSize->Medium,
+      Method->{
+       "AxisPadding" -> Scaled[0.02], "DefaultBoundaryStyle" -> Automatic, 
+        "DefaultGraphicsInteraction" -> {
+         "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+          "Effects" -> {
+           "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+            "Droplines" -> {
+             "freeformCursorMode" -> True, 
+              "placement" -> {"x" -> "All", "y" -> "None"}}}}, 
+        "DefaultMeshStyle" -> AbsolutePointSize[6], "DefaultPlotStyle" -> {
+          Directive[
+           RGBColor[0.24, 0.6, 0.8], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.95, 0.627, 0.1425], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.455, 0.7, 0.21], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.922526, 0.385626, 0.209179], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.578, 0.51, 0.85], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.772079, 0.431554, 0.102387], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0., 0.6, 0.6], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.9, 0.36, 0.684], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.56, 0.7, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.9, 0.54, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.585, 0.5976, 0.9], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.9, 0.45, 0.45], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.7632186717367253, 0.8174402144034898, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[
+           0.8554632469481959, 0.24885384718327969`, 0.833405387394855], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[
+           0.032972823413648836`, 0.7396719749139476, 0.534700104525218], 
+           AbsoluteThickness[2]]}, "DomainPadding" -> Scaled[0.02], 
+        "RangePadding" -> Scaled[0.05], "OptimizePlotMarkers" -> True, 
+        "IncludeHighlighting" -> Automatic, "HighlightStyle" -> Automatic, 
+        "OptimizePlotMarkers" -> True, "IncludeHighlighting" -> "CurrentSet", 
+        "HighlightStyle" -> Automatic, "OptimizePlotMarkers" -> True, 
+        "CoordinatesToolOptions" -> {"DisplayFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& )}},
+      PlotInteractivity:>True,
+      PlotLabel->FormBox[
+        TemplateBox[{"\"Moderate-policy sensitivity to \"", "\"r\""}, 
+         "RowDefault"], TraditionalForm],
+      PlotRange->{{0.7395833333333353, 1.25}, {0, 0.7310075065767051}},
+      PlotRangeClipping->True,
+      PlotRangePadding->{{
+         Scaled[0.02], 
+         Scaled[0.02]}, {
+         Scaled[0.02], 
+         Scaled[0.05]}},
+      Ticks->{Automatic, Automatic}], {481., -74.83617071008211}, 
+     ImageScaled[{0.5, 0.5}], {192., 142.54508706682307},
+     BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}]}, {}},
+  ImageSize->Large,
+  Method->{"IgnoreImageSizeAutomaticLimit" -> True},
+  PlotRange->{{0, 577.2}, {-149.67234142016423`, 0}},
+  PlotRangePadding->Automatic]], "Output",
+ CellChangeTimes->{4.004401363815447*^9},
+ CellLabel->"Out[88]=",ExpressionUUID->"2f0dd69e-fe83-9041-9854-ecf2fbd23934"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"baselineClassificationsCorrect", "=", 
+    RowBox[{"And", "[", 
+     RowBox[{
+      RowBox[{"TrueQ", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+         "baselineConditionResults", "[", "\"\<Epsilon 0.44 natural\>\"", 
+          "]"}], "[", "\"\<Positive settled recurring response\>\"", "]"}], "===",
+         "False"}], "]"}], ",", 
+      RowBox[{"TrueQ", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+         "baselineConditionResults", "[", "\"\<Epsilon 0.46 natural\>\"", 
+          "]"}], "[", "\"\<Positive settled recurring response\>\"", "]"}], "===",
+         "True"}], "]"}], ",", 
+      RowBox[{"TrueQ", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+         "baselineConditionResults", "[", "\"\<Omega 0.44 Moderate\>\"", 
+          "]"}], "[", "\"\<Positive settled recurring response\>\"", "]"}], "===",
+         "True"}], "]"}]}], "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"parameterCombinationCountCorrect", "=", 
+    RowBox[{"TrueQ", "[", 
+     RowBox[{
+      RowBox[{"Length", "[", "parameterSensitivityResults", "]"}], "===", 
+      "27"}], "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialConditionCombinationCountCorrect", "=", 
+    RowBox[{"TrueQ", "[", 
+     RowBox[{
+      RowBox[{"Length", "[", "initialConditionResults", "]"}], "===", "9"}], 
+     "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"baselineParameterRowsCorrect", "=", 
+    RowBox[{"TrueQ", "[", 
+     RowBox[{
+      RowBox[{"Count", "[", 
+       RowBox[{"parameterTestDefinitions", ",", 
+        RowBox[{"parameterTest_Association", "/;", 
+         RowBox[{"TrueQ", "[", 
+          RowBox[{
+           RowBox[{"parameterTest", "[", "\"\<Parameter value\>\"", "]"}], "===", 
+           RowBox[{"baselineParameters", "[", 
+            RowBox[{"parameterTest", "[", "\"\<Parameter key\>\"", "]"}], 
+            "]"}]}], "]"}]}]}], "]"}], "===", "3"}], "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"epsilon044InitialClassifications", "=", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"#", "[", "\"\<Diagnostics\>\"", "]"}], 
+        "[", "\"\<Positive settled recurring response\>\"", "]"}], "&"}], 
+      ")"}], "/@", 
+     RowBox[{"Select", "[", 
+      RowBox[{"initialConditionResults", ",", 
+       RowBox[{
+        RowBox[{"TrueQ", "[", 
+         RowBox[{
+          RowBox[{"#", "[", "\"\<Condition\>\"", "]"}], 
+          "===", "\"\<Epsilon 0.44 natural\>\""}], "]"}], "&"}]}], "]"}]}]}], 
+   ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"epsilon046InitialClassifications", "=", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"#", "[", "\"\<Diagnostics\>\"", "]"}], 
+        "[", "\"\<Positive settled recurring response\>\"", "]"}], "&"}], 
+      ")"}], "/@", 
+     RowBox[{"Select", "[", 
+      RowBox[{"initialConditionResults", ",", 
+       RowBox[{
+        RowBox[{"TrueQ", "[", 
+         RowBox[{
+          RowBox[{"#", "[", "\"\<Condition\>\"", "]"}], 
+          "===", "\"\<Epsilon 0.46 natural\>\""}], "]"}], "&"}]}], "]"}]}]}], 
+   ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"omegaModerateInitialClassifications", "=", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"#", "[", "\"\<Diagnostics\>\"", "]"}], 
+        "[", "\"\<Positive settled recurring response\>\"", "]"}], "&"}], 
+      ")"}], "/@", 
+     RowBox[{"Select", "[", 
+      RowBox[{"initialConditionResults", ",", 
+       RowBox[{
+        RowBox[{"TrueQ", "[", 
+         RowBox[{
+          RowBox[{"#", "[", "\"\<Condition\>\"", "]"}], 
+          "===", "\"\<Omega 0.44 Moderate\>\""}], "]"}], "&"}]}], "]"}]}]}], 
+   ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialConditionClassificationsConsistent", "=", 
+    RowBox[{"And", "[", 
+     RowBox[{
+      RowBox[{"TrueQ", "[", 
+       RowBox[{"epsilon044InitialClassifications", "===", 
+        RowBox[{"{", 
+         RowBox[{"False", ",", "False", ",", "False"}], "}"}]}], "]"}], ",", 
+      RowBox[{"TrueQ", "[", 
+       RowBox[{"epsilon046InitialClassifications", "===", 
+        RowBox[{"{", 
+         RowBox[{"True", ",", "True", ",", "True"}], "}"}]}], "]"}], ",", 
+      RowBox[{"TrueQ", "[", 
+       RowBox[{"omegaModerateInitialClassifications", "===", 
+        RowBox[{"{", 
+         RowBox[{"True", ",", "True", ",", "True"}], "}"}]}], "]"}]}], 
+     "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"ClearAll", "[", "moderatePolicyResult", "]"}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"moderatePolicyResult", "[", 
+     RowBox[{"parameterKey_String", ",", 
+      RowBox[{"parameterValue_", "?", "NumericQ"}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", "matchingRows", "}"}], ",", 
+      RowBox[{
+       RowBox[{"matchingRows", "=", 
+        RowBox[{"Select", "[", 
+         RowBox[{"omegaRobustnessSummary", ",", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"TrueQ", "[", 
+             RowBox[{
+              RowBox[{"#", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], "===", "parameterKey"}], "]"}],
+             "&&", 
+            RowBox[{
+             RowBox[{"Abs", "[", 
+              RowBox[{
+               RowBox[{"N", "[", 
+                RowBox[{"#", "[", 
+                 RowBox[{"[", "2", "]"}], "]"}], "]"}], "-", 
+               RowBox[{"N", "[", "parameterValue", "]"}]}], "]"}], "<", 
+             RowBox[{"10", "^", 
+              RowBox[{"-", "10"}]}]}]}], "&"}]}], "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"Length", "[", "matchingRows", "]"}], "===", "1"}], ",", 
+         RowBox[{"Last", "[", 
+          RowBox[{"First", "[", "matchingRows", "]"}], "]"}], ",", 
+         RowBox[{"Missing", "[", 
+          RowBox[{"\"\<UniqueMatchingResultNotFound\>\"", ",", 
+           RowBox[{"{", 
+            RowBox[{
+            "parameterKey", ",", "parameterValue", ",", "matchingRows"}], 
+            "}"}]}], "]"}]}], "]"}]}]}], "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"baselineModerateResults", "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"moderatePolicyResult", "[", 
+       RowBox[{"\"\<mB\>\"", ",", 
+        RowBox[{"1", "/", "5"}]}], "]"}], ",", 
+      RowBox[{"moderatePolicyResult", "[", 
+       RowBox[{"\"\<f\>\"", ",", 
+        RowBox[{"1", "/", "2"}]}], "]"}], ",", 
+      RowBox[{"moderatePolicyResult", "[", 
+       RowBox[{"\"\<r\>\"", ",", "1"}], "]"}]}], "}"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"adverseModerateResults", "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"moderatePolicyResult", "[", 
+       RowBox[{"\"\<mB\>\"", ",", 
+        RowBox[{"1", "/", "4"}]}], "]"}], ",", 
+      RowBox[{"moderatePolicyResult", "[", 
+       RowBox[{"\"\<f\>\"", ",", 
+        RowBox[{"2", "/", "5"}]}], "]"}], ",", 
+      RowBox[{"moderatePolicyResult", "[", 
+       RowBox[{"\"\<r\>\"", ",", 
+        RowBox[{"3", "/", "4"}]}], "]"}]}], "}"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"moderatePassesBaselineTests", "=", 
+    RowBox[{"TrueQ", "[", 
+     RowBox[{"baselineModerateResults", "===", 
+      RowBox[{"{", 
+       RowBox[{"True", ",", "True", ",", "True"}], "}"}]}], "]"}]}], ";"}], 
+  "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"moderateFailsUnderAdverseTests", "=", 
+    RowBox[{"TrueQ", "[", 
+     RowBox[{"adverseModerateResults", "===", 
+      RowBox[{"{", 
+       RowBox[{"False", ",", "False", ",", "False"}], "}"}]}], "]"}]}], ";"}],
+   "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"diagnosticDetailTable", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"\"\<Diagnostic subset\>\"", ",", "\"\<Retrieved values\>\"",
+           ",", "\"\<Expected values\>\""}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Epsilon 0.44 initial-condition classifications\>\"", ",",
+           "epsilon044InitialClassifications", ",", 
+          RowBox[{"{", 
+           RowBox[{"False", ",", "False", ",", "False"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Epsilon 0.46 initial-condition classifications\>\"", ",",
+           "epsilon046InitialClassifications", ",", 
+          RowBox[{"{", 
+           RowBox[{"True", ",", "True", ",", "True"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Omega Moderate initial-condition classifications\>\"", ",",
+           "omegaModerateInitialClassifications", ",", 
+          RowBox[{"{", 
+           RowBox[{"True", ",", "True", ",", "True"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Moderate baseline-parameter results\>\"", ",", 
+          "baselineModerateResults", ",", 
+          RowBox[{"{", 
+           RowBox[{"True", ",", "True", ",", "True"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Moderate adverse-parameter results\>\"", ",", 
+          "adverseModerateResults", ",", 
+          RowBox[{"{", 
+           RowBox[{"False", ",", "False", ",", "False"}], "}"}]}], "}"}]}], 
+       "}"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Spacings", "->", 
+       RowBox[{"{", 
+        RowBox[{"1.1", ",", "0.8"}], "}"}]}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"sensitivityDiagnosticRows", "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"\"\<Baseline Epsilon and Omega classifications are reproduced\
+\>\"", ",", "baselineClassificationsCorrect"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"\"\<Twenty-seven parameter-condition tests are completed\>\"",
+         ",", "parameterCombinationCountCorrect"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"\"\<Nine initial-condition tests are completed\>\"", ",", 
+        "initialConditionCombinationCountCorrect"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"\"\<Three baseline parameter rows are reproduced\>\"", ",", 
+        "baselineParameterRowsCorrect"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"\"\<Initial-condition classifications are consistent\>\"", ",",
+         "initialConditionClassificationsConsistent"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"\"\<Moderate passes all baseline-parameter repetitions\>\"", ",",
+         "moderatePassesBaselineTests"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"\"\<Moderate fails the selected adverse parameter tests\>\"", 
+        ",", "moderateFailsUnderAdverseTests"}], "}"}]}], "}"}]}], ";"}], 
+  "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"sensitivityDiagnosticSummary", "=", 
+    RowBox[{"Grid", "[", 
+     RowBox[{
+      RowBox[{"Prepend", "[", 
+       RowBox[{"sensitivityDiagnosticRows", ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Verification check\>\"", ",", "\"\<Pass\>\""}], "}"}]}],
+        "]"}], ",", 
+      RowBox[{"Frame", "->", "All"}], ",", 
+      RowBox[{"Alignment", "->", "Left"}], ",", 
+      RowBox[{"Spacings", "->", 
+       RowBox[{"{", 
+        RowBox[{"1.1", ",", "0.8"}], "}"}]}], ",", 
+      RowBox[{"Background", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"{", 
+          RowBox[{"LightGray", ",", "None"}], "}"}]}], "}"}]}]}], "]"}]}], 
+   ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{"Column", "[", 
+  RowBox[{"{", 
+   RowBox[{"diagnosticDetailTable", ",", 
+    RowBox[{"Spacer", "[", "12", "]"}], ",", "sensitivityDiagnosticSummary"}],
+    "}"}], "]"}]}], "Input",
+ CellChangeTimes->{{4.004400637086836*^9, 4.004400637086836*^9}},
+ CellLabel->"In[89]:=",ExpressionUUID->"57b3c1cb-97d0-af47-839b-55ae684bae6b"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {
+     TagBox[GridBox[{
+        {"\<\"Diagnostic subset\"\>", "\<\"Retrieved values\"\>", \
+"\<\"Expected values\"\>"},
+        {"\<\"Epsilon 0.44 initial-condition classifications\"\>", 
+         RowBox[{"{", 
+          RowBox[{"False", ",", "False", ",", "False"}], "}"}], 
+         RowBox[{"{", 
+          RowBox[{"False", ",", "False", ",", "False"}], "}"}]},
+        {"\<\"Epsilon 0.46 initial-condition classifications\"\>", 
+         RowBox[{"{", 
+          RowBox[{"True", ",", "True", ",", "True"}], "}"}], 
+         RowBox[{"{", 
+          RowBox[{"True", ",", "True", ",", "True"}], "}"}]},
+        {"\<\"Omega Moderate initial-condition classifications\"\>", 
+         RowBox[{"{", 
+          RowBox[{"True", ",", "True", ",", "True"}], "}"}], 
+         RowBox[{"{", 
+          RowBox[{"True", ",", "True", ",", "True"}], "}"}]},
+        {"\<\"Moderate baseline-parameter results\"\>", 
+         RowBox[{"{", 
+          RowBox[{"True", ",", "True", ",", "True"}], "}"}], 
+         RowBox[{"{", 
+          RowBox[{"True", ",", "True", ",", "True"}], "}"}]},
+        {"\<\"Moderate adverse-parameter results\"\>", 
+         RowBox[{"{", 
+          RowBox[{"False", ",", "False", ",", "False"}], "}"}], 
+         RowBox[{"{", 
+          RowBox[{"False", ",", "False", ",", "False"}], "}"}]}
+       },
+       AutoDelete->False,
+       GridBoxAlignment->{"Columns" -> {{Left}}},
+       GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+           GrayLevel[0.85], None}},
+       GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+       GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+       GridBoxSpacings->{"Columns" -> {{1.1}}, "Rows" -> {{0.8}}}],
+      "Grid"]},
+    {
+     TemplateBox[{12},
+      "Spacer1"]},
+    {
+     TagBox[GridBox[{
+        {"\<\"Verification check\"\>", "\<\"Pass\"\>"},
+        {"\<\"Baseline Epsilon and Omega classifications are reproduced\"\>", 
+         "True"},
+        {"\<\"Twenty-seven parameter-condition tests are completed\"\>", 
+         "True"},
+        {"\<\"Nine initial-condition tests are completed\"\>", "True"},
+        {"\<\"Three baseline parameter rows are reproduced\"\>", "True"},
+        {"\<\"Initial-condition classifications are consistent\"\>", "True"},
+        {"\<\"Moderate passes all baseline-parameter repetitions\"\>", "True"},
+        {"\<\"Moderate fails the selected adverse parameter tests\"\>", "True"}
+       },
+       AutoDelete->False,
+       GridBoxAlignment->{"Columns" -> {{Left}}},
+       GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+           GrayLevel[0.85], None}},
+       GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+       GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+       GridBoxSpacings->{"Columns" -> {{1.1}}, "Rows" -> {{0.8}}}],
+      "Grid"]}
+   },
+   DefaultBaseStyle->"Column",
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Column"]], "Output",
+ CellChangeTimes->{4.004401364480612*^9},
+ CellLabel->
+  "Out[106]=",ExpressionUUID->"341657a8-b9b6-e443-831e-5d00d4ae11eb"]
+}, Open  ]],
+
+Cell["\<\
+The targeted sensitivity analysis shows that the Epsilon interval and \
+Moderate Omega intervention are parameter-dependent. The baseline \
+classifications are reproduced: mean water 0.44 does not establish a positive \
+settled recurring response, mean water 0.46 does, and Moderate s=0.10 \
+restores the response at mean water 0.44.
+
+Lower Bird mortality mB\:200b=0.15, higher Bird conversion efficiency f=0.65, \
+and higher Vegetation growth r=1.25 move the tested Epsilon transition to \
+mean water 0.44 or below. Higher Bird mortality mB\:200b=0.25, lower \
+conversion efficiency f=0.40, and lower Vegetation growth r=0.75 move the \
+transition to mean water 0.46 or above. The interval \
+0.44<W\:203etransition<0.46 is therefore a result for the baseline \
+illustrative parameter set, not a universal ecological constant.
+
+The Moderate Omega policy remains successful under the baseline parameter set \
+and under the favourable low-mortality, high-conversion and high-growth \
+tests. It does not restore a positive settled recurring Bird response under \
+the tested high-mortality, low-conversion or low-growth scenarios. The \
+intervention should therefore be described as conditionally robust within the \
+tested cases, not universally robust.
+
+The selected positive initial conditions reproduce the same classifications \
+for all three principal environmental conditions. Final cycle means differ \
+only slightly between the tested initial states, supporting numerical \
+robustness to those selected initial conditions. This does not prove global \
+convergence from every positive initial condition.
+
+The tested parameter values are controlled illustrative scenarios rather than \
+empirical confidence intervals. Structural uncertainty remains because the \
+model excludes spatial variation, stochastic weather, direct water effects on \
+Bugs and Birds, demographic structure and physical reservoir hydraulics.\
+\>", "Text",
+ CellChangeTimes->{{4.00435754527861*^9, 
+  4.004357606642206*^9}},ExpressionUUID->"ccadb0e6-100d-0646-901f-\
+c2c993271bb8"]
+},
+WindowSize->{598, 725.5},
+WindowMargins->{{Automatic, -4.5}, {Automatic, 0}},
+Magnification:>0.6 Inherited,
+FrontEndVersion->"15.0 for Microsoft Windows (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"1580ff4b-f35c-c14e-b144-ffdeb74e48a6"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 195, 5, 20, "Text",ExpressionUUID->"e8f1c259-7043-a242-b273-c350301fc1c6"],
+Cell[752, 27, 860, 15, 112, "Text",ExpressionUUID->"fc432946-89c2-734f-b612-de4b238b3e7c"],
+Cell[CellGroupData[{
+Cell[1637, 46, 5860, 155, 484, "Input",ExpressionUUID->"afe42a6d-6f8a-324e-ac39-5219c52f9436"],
+Cell[7500, 203, 1509, 37, 300, "Output",ExpressionUUID->"0dd45386-e391-4d48-b81c-c2f75a69e964"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[9046, 245, 1150, 30, 39, "Input",ExpressionUUID->"ebc3985c-83c1-a641-bd29-f55dcc3dd2d3"],
+Cell[10199, 277, 867, 26, 177, "Output",ExpressionUUID->"b40aace7-55e1-2c44-b7f5-35b41d615bff"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[11103, 308, 2647, 68, 108, "Input",ExpressionUUID->"7dd9d8bb-79e8-dc45-a153-b63f7c24a30a"],
+Cell[13753, 378, 800, 19, 92, "Output",ExpressionUUID->"791a9f08-39e5-794d-bec3-f807980ada30"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[14590, 402, 5579, 129, 176, "Input",ExpressionUUID->"7832f6c6-f9e9-8346-b456-174ba7385909"],
+Cell[20172, 533, 1449, 30, 208, "Output",ExpressionUUID->"5524ae63-eaec-0644-b7ab-d4b4eb1cd4f0"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[21658, 568, 1935, 50, 96, "Input",ExpressionUUID->"6ff19e13-53be-ab4a-9da6-d0a76912c630"],
+Cell[23596, 620, 889, 23, 72, "Output",ExpressionUUID->"973eb651-ac40-f84b-8834-46d630b533f9"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[24522, 648, 9238, 229, 279, "Input",ExpressionUUID->"5239e743-4ec5-214e-84e3-8fdb76025ace"],
+Cell[33763, 879, 1583, 39, 233, "Output",ExpressionUUID->"fd8d6b99-414b-cc40-afb3-c43cd5268dca"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[35383, 923, 3223, 79, 108, "Input",ExpressionUUID->"f06a95ca-2a5a-5e42-a748-788bfd309494"],
+Cell[38609, 1004, 856, 18, 62, "Output",ExpressionUUID->"9bf6229f-17d8-f14c-8520-bde01bcb20b3"]
+}, Open  ]],
+Cell[39480, 1025, 4979, 119, 268, "Input",ExpressionUUID->"19e616b5-ff32-6f44-8401-e347a34d695e"],
+Cell[44462, 1146, 2955, 83, 131, "Input",ExpressionUUID->"98d9a0ed-89a0-454d-a057-43b3d5e8fc66"],
+Cell[47420, 1231, 3310, 81, 119, "Input",ExpressionUUID->"e40f2d9a-50f9-7549-ae9a-66dda67e20fa"],
+Cell[50733, 1314, 6016, 130, 245, "Input",ExpressionUUID->"24d57179-e582-ec43-80c2-8a69b0467809"],
+Cell[CellGroupData[{
+Cell[56774, 1448, 3000, 71, 131, "Input",ExpressionUUID->"073fd761-a742-dc4c-b724-352af1d0056d"],
+Cell[59777, 1521, 1540, 41, 65, "Output",ExpressionUUID->"6023485e-614f-e547-8d41-f8eb3a940b8c"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[61354, 1567, 3531, 74, 119, "Input",ExpressionUUID->"97471076-f29b-844d-81f1-eed4e607348f"],
+Cell[64888, 1643, 150, 2, 42, "Output",ExpressionUUID->"ce3cc8ad-9b8a-da42-8c64-90b8dd84da65"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[65075, 1650, 3553, 88, 176, "Input",ExpressionUUID->"0a0c4e8f-ad77-3847-a6aa-968b019589cb"],
+Cell[68631, 1740, 1492, 31, 126, "Output",ExpressionUUID->"093131a6-9c42-f74e-a8f2-c285fb7061ee"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[70160, 1776, 5081, 116, 153, "Input",ExpressionUUID->"d219c271-a873-bd4b-8fdc-d77a2730b9a8"],
+Cell[75244, 1894, 1495, 31, 126, "Output",ExpressionUUID->"8ee01055-9bb7-7b4d-ad96-63eadffe2906"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[76776, 1930, 3919, 93, 165, "Input",ExpressionUUID->"ae60507d-b0ef-774c-a853-382b035774bc"],
+Cell[80698, 2025, 6427, 188, 129, "Output",ExpressionUUID->"042f140d-ca6f-d14d-a58c-f02dcfd1653e"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[87162, 2218, 2353, 52, 131, "Input",ExpressionUUID->"d341bd35-1ba2-2c4b-8ebf-f71b9a24a7f1"],
+Cell[89518, 2272, 151, 2, 22, "Output",ExpressionUUID->"d1fafad9-9472-6544-acc4-038d0549f241"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[89706, 2279, 2803, 67, 153, "Input",ExpressionUUID->"30991ac6-afb5-da48-91d7-f051a42cde9d"],
+Cell[92512, 2348, 5214, 139, 153, "Output",ExpressionUUID->"b94eb480-b0e2-aa42-ac20-6e4240efdb97"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[97763, 2492, 3720, 92, 176, "Input",ExpressionUUID->"3fb04a3e-a943-b949-b92a-581d7b38b4c7"],
+Cell[101486, 2586, 3093, 95, 57, "Output",ExpressionUUID->"29a892d7-2361-ac4d-a95b-32f7e72b31ef"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[104616, 2686, 3207, 80, 176, "Input",ExpressionUUID->"dbd4abef-30ba-9945-ac85-dbad2917c094"],
+Cell[107826, 2768, 38465, 887, 99, "Output",ExpressionUUID->"2f0dd69e-fe83-9041-9854-ecf2fbd23934"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[146328, 3660, 12252, 316, 793, "Input",ExpressionUUID->"57b3c1cb-97d0-af47-839b-55ae684bae6b"],
+Cell[158583, 3978, 3173, 71, 218, "Output",ExpressionUUID->"341657a8-b9b6-e443-831e-5d00d4ae11eb"]
+}, Open  ]],
+Cell[161771, 4052, 2067, 35, 269, "Text",ExpressionUUID->"ccadb0e6-100d-0646-901f-c2c993271bb8"]
+}
+]
+*)
+

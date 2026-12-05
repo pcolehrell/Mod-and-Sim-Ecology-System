@@ -1,110 +1,40 @@
-DESE71019 Modelling and Simulation
-Project title
-Provisional: Water forcing in a vegetation–herbivorous insect–insectivorous bird ecosystem
+# DESE71019 Modelling and Simulation: Planet 2
 
-Project status
-This repository contains work in progress for the DESE71019 Modelling and Simulation coursework at Imperial College London.
+Water, seasons and a Vegetation–Bug–Bird food chain, written up as a (fictional) Magrathea Ltd planet-design commission.
 
-The project is currently developing an autonomous ecological baseline comprising:
+## Notebook map
 
-vegetation;
-herbivorous insects;
-insectivorous birds.
-Water availability will initially be held constant so that the behaviour and stability of the ecological system can be understood before environmental forcing is introduced.
+Run each notebook top to bottom in a fresh kernel. The `v2` notebooks write their figures to `Notebooks/v2/figures/`.
 
-Following discussion with Professor Freddie Page, two changes in water availability will subsequently be investigated separately:
+| Report section | Notebook | What it does |
+| --- | --- | --- |
+| 3. Budget prototype | `v2/00_Planet_0_Prototype_Vegetation_Bug.nb` | Two-species model, non-dimensionalisation, equilibria, Bug-invasion transcritical, phase plane, Lyapunov check |
+| 4. Planet 1 | `v2/01_Planet_1_Global_Stability.nb` | Three-species model, scaled groups, Bird threshold q*, eigenvalues and timescales, Lyapunov proof of global stability, 3D trajectory |
+| 5.1 Water limitation | `final_v1/Planet_2_Alpha_Final.nb` | Capped water response, constant-water transcritical at W = 0.4 |
+| 5.2 Seasons | `final_v1/Planet_2_Beta_Final.nb` | Seasonal reference response (mean 0.7, A = 0.2, T = 20) |
+| 5.3, 6. The dials | `v2/02_Planet_2_Bird_Invasion_Threshold.nb` | Bird invasion rate (Floquet exponent), seasonal threshold, verification against the full model, Poincaré map, amplitude × mean-water map, interactive explorer, GIF |
+| 7. Year length | `v2/03_Planet_2_Year_Length.nb` | Threshold against year length, resonance with the 15.4-month natural period |
+| 8, 9. Intervention and robustness | `v2/04_Intervention_and_Robustness.nb` | Minimum redistribution by root-finding, design options, parameter and initial-condition sensitivity |
 
-increased seasonal variation in water availability while initially controlling mean availability;
-declining mean water availability while initially controlling seasonal variation.
-The engineering recommendation is deferred until the ecological response and a defensible viability, collapse or critical-transition criterion have been identified.
+`final_v1/` holds the earlier submission-candidate notebooks (Gamma, Delta, Epsilon, Omega and the sensitivity check), which v2 supersedes. They are kept for the audit trail.
 
-Provisional research question
-How do increased seasonal variation and declining mean water availability affect the stability and viability of a vegetation–herbivorous insect–insectivorous bird ecosystem?
+## Independent cross-check
 
-The final question may be refined after the ecological context, model assumptions and viability criteria have been established.
+`verification/` contains a Python (SciPy) re-implementation of the same model, used to cross-check every number in the report. Run the scripts from inside `verification/`:
 
-Model-development sequence
-M0: Autonomous ecological baseline
-The first model will contain:
+```
+pip install numpy scipy matplotlib
+python thresholds_and_year_length.py   # writes res3.json
+python heatmap.py                      # writes heat.npz
+python sensitivity.py
+python intervention_options.py
+python preview_figures.py              # needs res3.json and heat.npz
+```
 
-vegetation;
-herbivorous insects;
-insectivorous birds;
-constant water availability.
-The intended analysis includes:
+## Units and status
 
-variables, parameters and units;
-model assumptions;
-feasible stationary states;
-nullclines where useful;
-Jacobian and eigenvalue analysis;
-local stability;
-phase-space behaviour;
-characteristic ecological timescales;
-numerical confirmation of analytical results.
-M1: Historical seasonal water forcing
-After the autonomous baseline has been understood, periodic water availability will be introduced to represent a historical seasonal regime.
+Time is in Planet 2 months, and the Planet 2 year is 20 months. Biomass is in arbitrary density units. All parameters are illustrative, not calibrated: results are model projections, not ecological forecasts.
 
-The intended investigation includes:
+## AI use
 
-ecological time histories after sufficient spin-up;
-annual means, minima and maxima;
-phase lags between vegetation, insects and birds;
-convergence to a recurring annual response;
-annual Poincaré sampling where useful.
-M2a: Increased seasonal variation
-The amplitude of seasonal water variation will be increased while mean water availability is initially controlled.
-
-This stage will investigate whether more severe wet and dry periods can threaten ecological viability even when overall annual water availability remains similar.
-
-M2b: Declining mean water availability
-Mean water availability will be reduced while seasonal amplitude is initially controlled.
-
-This stage will investigate how long-term reduction in water supply affects ecological stability and viability.
-
-Later engineering interpretation
-The engineering response is not yet fixed.
-
-A later engineering recommendation should translate the ecological findings into a useful and defensible practical suggestion. It may be guided by an identified collapse point, viability threshold or other critical model result.
-
-Reservoir dynamics and other interventions will not be introduced until the ecological baseline and water-forcing results justify them.
-
-Repository contents
-README.md: public overview of the project and repository.
-PROJECT_STATE.md: current decisions, assumptions, evidence gaps and unresolved questions.
-DESE71019_Model.nb: reproducible Wolfram Mathematica notebook.
-Additional folders will be added only when required for data, figures or other project outputs.
-
-Software
-Wolfram Mathematica, version to be recorded.
-Microsoft Word for the assessed report.
-GitHub for version control and remote access.
-Reproducibility
-The Mathematica notebook should run from top to bottom where practical.
-
-The notebook will:
-
-define variables, parameters and units clearly;
-centralise parameter definitions;
-distinguish symbolic analysis from numerical simulation;
-record parameter sources and assumptions;
-label figures with variables, units and relevant parameter values;
-document numerical solver settings;
-include appropriate numerical verification;
-generate important figures reproducibly.
-Interpretation
-The project is currently intended as a scenario-based modelling investigation.
-
-Results should be described as model projections or results under the assumed parameter regime. They should not be presented as calibrated ecological forecasts unless sufficient calibration and validation are later completed.
-
-Repository visibility
-This repository is public so that the module lead can inspect the project remotely.
-
-The repository must not contain:
-
-passwords or access tokens;
-personal or confidential information;
-restricted datasets;
-copyrighted books or journal articles;
-copies of other students’ coursework without permission;
-material prohibited by Imperial College London assessment rules.
+GitHub Copilot and Claude were used as coding and writing assistants. Claude wrote the v2 notebooks and the Python cross-check. The student is responsible for running, checking and interpreting all of it.
