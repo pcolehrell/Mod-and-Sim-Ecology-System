@@ -23,4 +23,4 @@ Time is measured in Planet 2 months; a Planet 2 year is 20 months. Biomass is in
 
 ## AI use
 
-GitHub Copilot and Claude were used as coding and writing assistants. The student ran, checked and interpreted all results.
+GitHub Copilot and Claude were used as coding assistants. All ideas, decisions, interpretations and checks are the authors own.
