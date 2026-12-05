@@ -12,5 +12,7 @@ Cell["Export[FileNameJoin[{NotebookDirectory[], \"figures\", \"F4_year_length.pn
 Cell["Red dashed: natural period 15.4 months. Blue dotted: current year, 20 months. Grey: constant-water threshold 0.4. Very short years average out (the food chain only feels mean growth) and very long years are tracked quasi-statically; in both limits, while water stays below the growth cap, the threshold returns to 0.4. Years near the natural period drive the largest Vegetation-Bug oscillations and raise the threshold to about 0.443 at T = 16.", "Text"],
 Cell["3. Year lengths that rescue Birds at mean water 0.42", "Section"],
 Cell["TableForm[Table[{T, lamB[0.42, 0.2, T, 0]}, {T, Ts}], TableHeadings -> {None, {\"T\", \"lambda_B at mean 0.42\"}}]\n{\"short-year limit\" -> (T /. FindRoot[lamB[0.42, 0.2, T, 0] == 0, {T, 8, 12}, Method -> \"Brent\"]), \"long-year limit\" -> (T /. FindRoot[lamB[0.42, 0.2, T, 0] == 0, {T, 22, 32}, Method -> \"Brent\"])}", "Input"],
-Cell["Expected: Birds can establish at mean water 0.42 if the year is shorter than about 10.6 months or longer than about 26.3 months.", "Text"]
+Cell["Expected: Birds can establish at mean water 0.42 if the year is shorter than about 10.6 months or longer than about 26.3 months.", "Text"],
+Cell["References", "Section"],
+Cell["Klausmeier, C.A. (2008) 'Floquet theory: a useful tool for understanding nonequilibrium dynamics', Theoretical Ecology, 1(3), pp. 153-161.\nStrogatz, S.H. (2018) Nonlinear dynamics and chaos: with applications to physics, biology, chemistry, and engineering. 2nd edn. Boca Raton, FL: CRC Press.", "Text"]
 }, StyleDefinitions -> "Default.nb"]

@@ -15,6 +15,7 @@ Run each notebook top to bottom in a fresh kernel. The `v2` notebooks write thei
 | 5.3, 6. The dials | `v2/02_Planet_2_Bird_Invasion_Threshold.nb` | Bird invasion rate (Floquet exponent), seasonal threshold, verification against the full model, Poincaré map, amplitude × mean-water map, interactive explorer, GIF |
 | 7. Year length | `v2/03_Planet_2_Year_Length.nb` | Threshold against year length, resonance with the 15.4-month natural period |
 | 8, 9. Intervention and robustness | `v2/04_Intervention_and_Robustness.nb` | Minimum redistribution by root-finding, design options, parameter and initial-condition sensitivity |
+| 9. Numerics | `v2/05_Numerical_Methods_and_Cost.nb` | Hand-coded Euler and RK4 on Planet 1: order of accuracy, Euler stability limit from the eigenvalues, evaluation cost, and the cost of the invasion test against direct simulation |
 
 `final_v1/` holds the earlier submission-candidate notebooks (Gamma, Delta, Epsilon, Omega and the sensitivity check), which v2 supersedes. They are kept for the audit trail.
 
